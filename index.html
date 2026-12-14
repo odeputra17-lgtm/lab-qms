@@ -139,6 +139,8 @@
 </style>
 </head>
 <body>
+
+
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="logo">S</div><div><b>SI-MPUL</b><small>Sistem Informasi – Manajemen Pemantapan Mutu Laboratorium</small></div></div>
@@ -282,7 +284,7 @@ function temperaturePage(scanMode=false){
  const shift=document.getElementById('temperatureShiftFilter')?.value||'Semua';
  const logs=[...temperatureLogs].filter(x=>String(x.date||'').slice(0,7)===month&&(shift==='Semua'||x.shift===shift)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const types=['Ruang','Kulkas','Freezer'],shifts=['Pagi','Sore','Malam'];
- const baseUrl='https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1';
+ const baseUrl='https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/public-input.html';
  const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&ecc=H&margin=16&data='+encodeURIComponent(baseUrl);
  const form=(scan)=>`<div class="temperature-entry-card"><div class="temperature-entry-title"><div><span class="temperature-eyebrow">${scan?'FORM PEMANTAUAN LINGKUNGAN':'INPUT PENGUKURAN'}</span><h2>${scan?'Catat suhu dan kelembapan':'Catat kondisi lingkungan'}</h2><p>Pilih jenis pengukuran, lokasi, dan shift. Tidak perlu mengisi jam.</p></div><span class="temperature-icon">🌡️</span></div>
  <form id="${scan?'temperatureScanForm':'temperatureManualForm'}" class="temperature-form">
@@ -323,7 +325,7 @@ function bindTemperaturePage(){
  if(page==='temperature'){
   document.getElementById('temperatureMonth')?.addEventListener('change',()=>render());document.getElementById('temperatureShiftFilter')?.addEventListener('change',()=>render());
   document.getElementById('temperature-print')?.addEventListener('click',()=>window.print());document.querySelector('[data-action="temperature-print"]')?.addEventListener('click',()=>window.print());
-  document.getElementById('temperatureCopyLink')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1');alert('Tautan formulir berhasil disalin.')}catch(e){prompt('Salin tautan formulir berikut:','https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1')}});
+  document.getElementById('temperatureCopyLink')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/public-input.html');alert('Tautan formulir berhasil disalin.')}catch(e){prompt('Salin tautan formulir berikut:','https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/public-input.html')}});
   document.getElementById('temperaturePrintQR')?.addEventListener('click',()=>{const w=window.open('','_blank');if(!w)return;const img=document.querySelector('.temperature-qr-image img').src;w.document.write(`<html><head><title>QR Monitoring</title><style>body{font-family:Arial;text-align:center;padding:35px}img{width:280px;height:280px}</style></head><body><h2>Monitoring Suhu dan Kelembapan</h2><img src="${img}"><p>Scan untuk input suhu/kelembapan · Pagi/Sore/Malam</p></body></html>`);w.document.close();w.print()});
   document.querySelectorAll('[data-temperature-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus catatan ini?'))return;try{const {error}=await sb.from('qa_monev').delete().eq('id',b.dataset.temperatureDelete).eq('facility_id',active);if(error)throw error;await loadDb();render()}catch(e){alert('Gagal menghapus: '+e.message)}});
  }
