@@ -936,6 +936,8 @@ const performanceUnit = [
 ["Kepatuhan pelaksanaan dan dokumentasi PMI","Melaksanakan QC sesuai jadwal, mengevaluasi hasil kontrol, tidak merilis hasil bila QC tidak memenuhi kriteria, serta mencatat tindak lanjut.","Grafik QC; log kontrol; catatan troubleshooting/CAPA.","100% pelaksanaan sesuai jadwal kerja dan prosedur, dengan tindak lanjut terdokumentasi."]
 ];
 function performancePage(){
+ const field=(id,label,val='',type='text',wide=false)=>`<div class="field ${wide?'wide':''}"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val)}"></div>`;
+ const area=(id,label,val='')=>`<div class="field wide"><label>${label}</label><textarea id="${id}">${esc(val)}</textarea></div>`;
  const sel=window.performanceSelected||'';
  const rec=performanceRecords.find(x=>x.id===sel)||null, d=rec?.data||{}; window.performanceSignatures=d.signatures||{};
  const scoreRows=(arr,key)=>arr.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td><select class="perf-score" data-group="${key}" data-index="${i}"><option value="">Pilih</option><option value="1" ${String(d.scores?.[key]?.[i])==='1'?'selected':''}>1</option><option value="2" ${String(d.scores?.[key]?.[i])==='2'?'selected':''}>2</option><option value="3" ${String(d.scores?.[key]?.[i])==='3'?'selected':''}>3</option><option value="4" ${String(d.scores?.[key]?.[i])==='4'?'selected':''}>4</option><option value="NA" ${d.scores?.[key]?.[i]==='NA'?'selected':''}>N/A</option></select></td><td><input class="perf-note" data-group="${key}" data-index="${i}" value="${esc(d.notes?.[key]?.[i]||'')}" placeholder="Catatan penilai"></td></tr>`).join('');
