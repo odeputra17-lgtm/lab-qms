@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
+<meta name="simpul-build" content="2026-12-15-program-schedule-columns-v53">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SI-MPUL — Sistem Informasi – Manajemen Pemantapan Mutu Laboratorium</title>
 <style>
@@ -70,31 +71,6 @@
 @media(max-width:700px){.pa-list-line{align-items:flex-start;flex-wrap:wrap;gap:8px}.pa-list-line>b{min-width:55%;font-size:13px}.pa-detail-header{align-items:flex-start;flex-direction:column}.pa-step{min-width:100px}.pa-history-row{align-items:flex-start;flex-direction:column}.pa-wizard-actions{flex-wrap:wrap}.pa-wizard-actions button{flex:1}}
 
 
-
-/* Compact PA specimen list and TAT alerts */
-.pa-specimen-list{gap:7px}
-.pa-specimen-accordion{border-radius:11px;box-shadow:none}
-.pa-specimen-summary{padding:9px 13px}
-.pa-list-line{gap:10px;min-height:25px;padding-right:22px;flex-wrap:wrap}
-.pa-list-line>b{font-size:13px;flex:1 1 150px}
-.pa-date-pill{padding:5px 8px;font-size:11px}
-.pa-list-status{font-size:11px}
-.pa-tat-due{font-size:11px;color:#64748b;white-space:nowrap}
-.pa-summary-progress{margin:5px 24px 1px 0;height:4px}
-.pa-specimen-expanded{padding:14px}
-.pa-tat-detail{font-size:12px;margin:5px 0 0;color:#64748b}
-.pa-alert-danger{color:#b42318!important;font-weight:700}
-.pa-alert-warn{color:#a15c00!important;font-weight:700}
-.pa-step small em{display:block;font-style:normal;font-size:9px;opacity:.75;margin-top:3px}
-.pa-step.pa-step-late{border-color:#ef9a9a;background:#fff1f0;color:#a61b1b}
-.pa-step.pa-step-late>span{background:#c62828;color:#fff}
-.pa-step.pa-step-due{border-color:#f2c46d;background:#fff8e6;color:#8a5300}
-.pa-step.pa-step-due>span{background:#d99216;color:#fff}
-.pa-step.done{border-color:#b9e3d0;background:#f1fbf6;color:#176b48}
-.pa-step.done>span{background:#16845b;color:#fff}
-.pa-specimen-summary:after{margin-top:-18px}
-@media(max-width:850px){.pa-list-line{gap:6px}.pa-list-line>b{flex:1 1 55%}.pa-tat-due{flex-basis:auto}}
-
 /* Registered control groups: keep details and actions side by side */
 .control-group-row{
  display:grid;
@@ -161,12 +137,28 @@
 @media(max-width:850px){.temperature-top-grid{grid-template-columns:1fr}.temperature-qr-card{order:2}.temperature-entry-card{order:1}}
 @media(max-width:700px){.temperature-form-grid{grid-template-columns:1fr}.temperature-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.temperature-history-panel .panelhead{align-items:flex-start;flex-direction:column}.temperature-month-label{width:100%;justify-content:space-between}.temperature-month-label input{flex:1;max-width:180px}.temperature-qr-image img{width:260px;height:260px}}
 
-
-.perf-month-table{min-width:1800px;font-size:12px}.perf-month-table th,.perf-month-table td{padding:5px;vertical-align:middle}.perf-month-table select{min-width:48px;padding:4px}.perf-month-table th:nth-child(2){min-width:190px}.perf-month-table th:nth-child(3){min-width:300px}.perf-month-table th:nth-child(4){min-width:250px}
 </style>
 </head>
 <body>
-
+<script>
+/* Public QR form: render before the authenticated SI-MPUL application starts. */
+(function(){
+ const params=new URLSearchParams(location.search);
+ if(params.get('suhu')!=='1') return;
+ const endpoint='https://vjrirtinihymdvsrlpgc.supabase.co/functions/v1/simpan-monitoring-publik';
+ document.open();
+ document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SI-MPUL | Input Monitoring</title><style>
+ *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17243a;font:15px/1.5 Arial,sans-serif;padding:20px}.wrap{max-width:560px;margin:25px auto}.brand{text-align:center;margin-bottom:18px}.brand b{font-size:25px;color:#245fca}.brand p{margin:3px;color:#64748b;font-size:13px}.card{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:22px;box-shadow:0 8px 28px #1c305210}h2{font-size:20px;margin:0 0 5px}.muted{color:#64748b;font-size:13px;margin:0 0 18px}.field{margin:14px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field select,.field input{width:100%;padding:12px;border:1px solid #d7e0eb;border-radius:9px;background:#fff;font:inherit}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices label{border:1px solid #d7e0eb;border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:7px;font-weight:600}.choices input{width:auto}.btn{width:100%;border:0;border-radius:10px;background:#2463eb;color:white;padding:13px;font-weight:700;font-size:15px;margin-top:12px}.btn:disabled{opacity:.55}.status{margin-top:13px;padding:11px;border-radius:9px;display:none}.ok{display:block;background:#e8f7ef;color:#176b46}.err{display:block;background:#fff0f0;color:#a52a35}.foot{text-align:center;color:#8792a3;font-size:11px;margin-top:15px}
+ </style></head><body><main class="wrap"><div class="brand"><b>SI-MPUL</b><p>Sistem Informasi – Manajemen Pemantapan Mutu Laboratorium</p></div><section class="card"><h2>Input Monitoring Lingkungan</h2><p class="muted">Formulir publik. Tidak perlu login.</p><form id="publicForm"><div class="field"><label>Jenis pengukuran</label><div class="choices"><label><input type="radio" name="kind" value="temperature" checked> Suhu (°C)</label><label><input type="radio" name="kind" value="humidity"> Kelembapan (%RH)</label></div></div><div class="field"><label>Lokasi</label><div class="choices"><label><input type="radio" name="location" value="Ruang" checked> Ruang</label><label><input type="radio" name="location" value="Kulkas"> Kulkas</label><label><input type="radio" name="location" value="Freezer"> Freezer</label></div></div><div class="field"><label>Shift</label><div class="choices"><label><input type="radio" name="shift" value="Pagi" checked> Pagi</label><label><input type="radio" name="shift" value="Sore"> Sore</label><label><input type="radio" name="shift" value="Malam"> Malam</label></div></div><div class="field"><label>Tanggal</label><input type="date" name="date" required></div><div class="field"><label id="valueLabel">Hasil suhu (°C)</label><input type="number" name="value" step="0.1" inputmode="decimal" required placeholder="Masukkan hasil pengukuran"></div><div class="field"><label>Nama petugas (opsional)</label><input name="operator" maxlength="100" placeholder="Nama petugas"></div><div class="field"><label>Keterangan (opsional)</label><input name="notes" maxlength="500" placeholder="Keterangan"></div><button class="btn" id="saveBtn" type="submit">Simpan pengukuran</button><div id="status" class="status" role="status"></div></form></section><div class="foot">SI-MPUL · Monitoring suhu dan kelembapan</div></main><script>
+ const ENDPOINT='https://vjrirtinihymdvsrlpgc.supabase.co/functions/v1/simpan-monitoring-publik';
+ const form=document.getElementById('publicForm'),statusBox=document.getElementById('status'),saveBtn=document.getElementById('saveBtn');
+ const dateInput=form.elements.date;dateInput.value=new Date().toLocaleDateString('en-CA');
+ form.querySelectorAll('input[name="kind"]').forEach(el=>el.addEventListener('change',()=>{document.getElementById('valueLabel').textContent=el.value==='humidity'?'Hasil kelembapan (%RH)':'Hasil suhu (°C)';form.elements.value.placeholder=el.value==='humidity'?'Contoh: 55':'Contoh: 24.5';}));
+ form.addEventListener('submit',async e=>{e.preventDefault();statusBox.className='status';statusBox.textContent='';const fd=new FormData(form),kind=fd.get('kind'),location=fd.get('location'),shift=fd.get('shift'),value=Number(fd.get('value'));if(!Number.isFinite(value)){statusBox.className='status err';statusBox.textContent='Masukkan hasil pengukuran berupa angka.';return}if(kind==='humidity'&&(value<0||value>100)){statusBox.className='status err';statusBox.textContent='Kelembapan harus 0 sampai 100 %RH.';return}const payload={kind,location,shift,date:fd.get('date'),value,operator:fd.get('operator'),notes:fd.get('notes')};saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_VJPDigCTkc7WzN5rBU0y5g_AzOpKj_E'},body:JSON.stringify(payload)});const out=await r.json().catch(()=>({}));if(!r.ok||!out.success)throw new Error(out.error||'Gagal menyimpan. Periksa koneksi atau konfigurasi fungsi.');statusBox.className='status ok';statusBox.textContent='Berhasil disimpan. Terima kasih.';form.reset();dateInput.value=new Date().toLocaleDateString('en-CA');}catch(err){statusBox.className='status err';statusBox.textContent=err.message;}finally{saveBtn.disabled=false;saveBtn.textContent='Simpan pengukuran';}});
+ <\/script></body></html>`);
+ document.close();
+})();
+</script>
 
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -255,7 +247,7 @@ const PERFORMANCE_MARK='__LQ_PERFORMANCE__';
 const MON_TEMPLATE='__LQ_MONITOR_TEMPLATE__', MON_LOG='__LQ_MONITOR_LOG__', TEMPERATURE_MARK='__LQ_TEMPERATURE_LOG__';
 const tableMap={instruments:'qc_instruments',parameters:'qc_parameters',controls:'qc_controls','qc-results':'qc_results','qc-investigations':'qc_investigations',precision:'qc_precision_tests',accuracy:'qc_accuracy_tests','method-comparison':'qc_method_comparisons','pa-specimens':'pa_specimens','pa-process':'pa_process_stages','pa-indicators':'pa_indicators','pa-investigations':'pa_investigations',documents:'qa_documents',programs:'qa_programs',indicators:'qa_indicators',audits:'qa_audits',monev:'qa_monev',followups:'qa_followups',nonconformities:'qa_nonconformities',risks:'qa_risks',skp:'qa_skp'};
 const colMap={instruments:{serial:'serial_number',maintenance:'maintenance_date',calibration:'calibration_date'},parameters:{instrument:'instrument_id',lower:'lower_limit',upper:'upper_limit'},controls:{expiry:'expiry_date',parameter:'parameter_id'},'qc-results':{date:'result_date',time:'result_time',instrument:'instrument_id',parameter:'parameter_id',control:'control_id',result:'result_value',operator:'operator_name'},'qc-investigations':{date:'investigation_date',result:'qc_result_id',rule:'westgard_rule',cause:'cause_analysis',correction:'corrective_action',prevention:'preventive_action'},'pa-specimens':{reg:'registration_number',date:'received_date',type:'specimen_type',origin:'origin_unit',exam:'examination_type',doctor:'referring_doctor'},'pa-process':{specimen:'specimen_id',stage:'stage_name',date:'stage_date',time:'stage_time',staff:'staff_name',note:'note'},'pa-indicators':{target:'target_percent'},'pa-investigations':{date:'investigation_date',specimen:'specimen_id',correction:'corrective_action',prevention:'preventive_action'},documents:{code:'document_code',type:'document_type',effective:'effective_date',file:'file_url'},programs:{targetGroup:'target_group',monitoringSchedule:'monitoring_schedule',evaluationSchedule:'evaluation_schedule',otherActivities:'other_activities',indicator:'success_indicator'},indicators:{definition:'operational_definition',target:'target_percent',period:'measurement_period',action:'followup_action'},audits:{code:'audit_code',date:'audit_date',unit:'audited_unit',standard:'standard_criteria',checklist:'checklist_text',result:'assessment_result',evidence:'objective_evidence',category:'finding_category'},monev:{date:'monitoring_date',program:'program_id'},followups:{date:'finding_date',root:'root_cause_analysis',action:'corrective_plan',deadline:'target_date',evidence:'implementation_evidence',verification:'effectiveness_verification'},nonconformities:{code:'report_number',date:'incident_date',finding:'description',cause:'cause_analysis',correction:'corrective_action',prevention:'preventive_action'},precision:{test_name:'test_name',date:'test_date',parameter:'parameter_id',instrument:'instrument_id',control_material:'control_material',replicate_values:'replicate_values',mean_value:'mean_value',sd_value:'sd_value',cv_percent:'cv_percent',acceptance_criteria:'acceptance_criteria'},accuracy:{test_name:'test_name',date:'test_date',parameter:'parameter_id',instrument:'instrument_id',reference_source:'reference_source',target_value:'target_value',replicate_values:'replicate_values',observed_value:'observed_value',bias_percent:'bias_percent',allowable_bias:'allowable_bias'},'method-comparison':{test_name:'test_name',date:'test_date',parameter:'parameter_id',instrument:'instrument_id',method_a:'method_a',method_b:'method_b',result_method_a:'result_method_a',result_method_b:'result_method_b',mean_difference:'mean_difference',mean_percent_difference:'mean_percent_difference',acceptance_limit:'acceptance_limit'},risks:{risk:'risk_identification',control:'current_control',mitigation:'mitigation_plan',residual:'residual_score'},skp:{employee:'employee_name',period:'assessment_period',activity:'activity_name',result:'expected_work_result',indicator:'performance_indicator',output:'output_result'}};
-function dbField(k,f){return colMap[k]?.[f]||f}
+function dbField(k,f){if(k==='programs'){const programFields={targetGroup:'target_group',monitoringSchedule:'monitoring_schedule',evaluationSchedule:'evaluation_schedule',otherActivities:'other_activities',indicator:'success_indicator'};return programFields[f]||f;}return colMap[k]?.[f]||f;}
 function parseSeries(raw){let t=String(raw||'').trim();if(!t)return [];let parts=t.includes(';')?t.split(';'):t.split(',');return parts.map(x=>Number(String(x).trim().replace(',','.'))).filter(Number.isFinite)}
 function sampleStats(vals){if(!vals.length)return null;let mean=vals.reduce((a,b)=>a+b,0)/vals.length;let sd=vals.length>1?Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(vals.length-1)):0;return {mean,sd,cv:mean?sd/Math.abs(mean)*100:null}}
 function toDb(k,r){let o={facility_id:active};for(const f of schemas[k].fields){if(k==='skp'&&['evidenceType','evidenceTitle','evidenceDate','evidenceDescription','evidenceLink'].includes(f[0]))continue;let v=r[f[0]];if(v!==undefined)o[dbField(k,f[0])]=v===''?null:v;}if(k==='precision'){let vals=parseSeries(r.replicate_values);let st=sampleStats(vals);if(st){o.mean_value=st.mean;o.sd_value=st.sd;o.cv_percent=st.cv;}}if(k==='accuracy'){let vals=parseSeries(r.replicate_values),st=sampleStats(vals),t=Number(String(r.target_value||'').replace(',','.'));if(st)o.observed_value=st.mean;if(t&&st)o.bias_percent=(st.mean-t)/t*100;}if(k==='method-comparison'){let a=seriesValues(r.result_method_a),b=seriesValues(r.result_method_b);if(a.length&&a.length===b.length){let d=a.map((x,i)=>x-b[i]),md=d.reduce((x,y)=>x+y,0)/d.length,base=a.reduce((x,y)=>x+y,0)/a.length;o.mean_difference=md;o.mean_percent_difference=base?md/base*100:null;}}if(k==='pa-process'){let st=schemas[k].fields.find(x=>x[0]==='stage')[3];o.stage_order=st.indexOf(r.stage)+1;}if(r.id)o.id=r.id;return o}
@@ -265,14 +257,6 @@ async function save(){/* Persisted directly to Supabase on each form action. */}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
-// Shared form-field renderer used by Penilaian Kinerja ATLM and other pages.
-function field(id,label,val='',type='text',wide=false){
- return `<div class="field ${wide?'wide':''}"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val)}"></div>`;
-}
-// Shared textarea renderer used by Penilaian Kinerja ATLM and other pages.
-function area(id,label,val=''){
- return `<div class="field wide"><label>${label}</label><textarea id="${id}">${esc(val)}</textarea></div>`;
-}
 function optionLabel(ref,x){
  if(ref==='qc-results') return [x.date||'',x.time||'',refLabel('parameters',x.parameter),refLabel('controls',x.control),'hasil: '+(x.result??'—')].filter(Boolean).join(' · ');
  if(ref==='pa-specimens') return [x.reg||'',x.type||x.exam||'',x.date||''].filter(Boolean).join(' · ');
@@ -319,7 +303,7 @@ function temperaturePage(scanMode=false){
  const shift=document.getElementById('temperatureShiftFilter')?.value||'Semua';
  const logs=[...temperatureLogs].filter(x=>String(x.date||'').slice(0,7)===month&&(shift==='Semua'||x.shift===shift)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const types=['Ruang','Kulkas','Freezer'],shifts=['Pagi','Sore','Malam'];
- const baseUrl='https://lab-qms-v2.vercel.app/public-input.html';
+ const baseUrl='https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1';
  const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&ecc=H&margin=16&data='+encodeURIComponent(baseUrl);
  const form=(scan)=>`<div class="temperature-entry-card"><div class="temperature-entry-title"><div><span class="temperature-eyebrow">${scan?'FORM PEMANTAUAN LINGKUNGAN':'INPUT PENGUKURAN'}</span><h2>${scan?'Catat suhu dan kelembapan':'Catat kondisi lingkungan'}</h2><p>Pilih jenis pengukuran, lokasi, dan shift. Tidak perlu mengisi jam.</p></div><span class="temperature-icon">🌡️</span></div>
  <form id="${scan?'temperatureScanForm':'temperatureManualForm'}" class="temperature-form">
@@ -360,7 +344,7 @@ function bindTemperaturePage(){
  if(page==='temperature'){
   document.getElementById('temperatureMonth')?.addEventListener('change',()=>render());document.getElementById('temperatureShiftFilter')?.addEventListener('change',()=>render());
   document.getElementById('temperature-print')?.addEventListener('click',()=>window.print());document.querySelector('[data-action="temperature-print"]')?.addEventListener('click',()=>window.print());
-  document.getElementById('temperatureCopyLink')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://lab-qms-v2.vercel.app/public-input.html');alert('Tautan formulir berhasil disalin.')}catch(e){prompt('Salin tautan formulir berikut:','https://lab-qms-v2.vercel.app/public-input.html')}});
+  document.getElementById('temperatureCopyLink')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1');alert('Tautan formulir berhasil disalin.')}catch(e){prompt('Salin tautan formulir berikut:','https://lab-qms-v2-i2xhq8r3d-edo-a533.vercel.app/?suhu=1')}});
   document.getElementById('temperaturePrintQR')?.addEventListener('click',()=>{const w=window.open('','_blank');if(!w)return;const img=document.querySelector('.temperature-qr-image img').src;w.document.write(`<html><head><title>QR Monitoring</title><style>body{font-family:Arial;text-align:center;padding:35px}img{width:280px;height:280px}</style></head><body><h2>Monitoring Suhu dan Kelembapan</h2><img src="${img}"><p>Scan untuk input suhu/kelembapan · Pagi/Sore/Malam</p></body></html>`);w.document.close();w.print()});
   document.querySelectorAll('[data-temperature-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Hapus catatan ini?'))return;try{const {error}=await sb.from('qa_monev').delete().eq('id',b.dataset.temperatureDelete).eq('facility_id',active);if(error)throw error;await loadDb();render()}catch(e){alert('Gagal menghapus: '+e.message)}});
  }
@@ -383,67 +367,6 @@ function getDriveFolder(){return localStorage.getItem('lq_drive_'+active)||''}
 function settings(){return pageHead('Pengaturan RS','Kelola folder bukti dukung dan fasilitas Supabase yang terhubung.',btn('Tambah RS','add-facility','primary'))+`<div class="panel"><h3>Folder Google Drive tujuan bukti dukung SKP</h3><div class="field"><label>URL folder Google Drive</label><input id="driveFolderUrl" type="url" placeholder="https://drive.google.com/drive/folders/..." value="${esc(getDriveFolder())}"></div><div class="actions" style="margin-top:10px"><button class="btn primary" id="saveDriveFolder">Simpan folder tujuan</button>${getDriveFolder()?'<button class="btn" id="openDriveFolder">Buka Google Drive</button>':''}</div><p class="muted">Pengaturan ini menyimpan alamat folder tujuan per RS. Pada prototipe, tombol Drive membuka folder tersebut. Unggah otomatis ke Google Drive memerlukan otorisasi Google Drive dan integrasi backend pada tahap setelah prototipe disetujui.</p></div><div class="panel"><h3>Fasilitas yang terhubung ke akun</h3><div class="tablewrap"><table><tr><th>Nama RS/Laboratorium</th><th>ID lokal</th><th>Aksi</th></tr>${facilities.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.id===active?' <span class="badge good">Aktif</span>':''}</td><td>${esc(f.id)}</td><td>${btn('Ubah nama','rename:'+f.id,'small')}</td></tr>`).join('')}</table></div><p class="muted">Data fasilitas dan seluruh transaksi tersimpan di Supabase. Semua anggota dalam fasilitas memiliki hak akses yang sama.</p></div>`}
 const PA_STAGES=schemas['pa-process'].fields.find(f=>f[0]==='stage')[3];
 function stageMeta(rec){const raw=String(rec?.note||'');const m={};if(raw.startsWith('Kesesuaian: ')){const parts=raw.split(' | Keterangan: ');m.conformity=parts[0].replace('Kesesuaian: ','');m.note=parts[1]||'';}else{m.conformity='';m.note=raw;}return m}
-
-// Kalender hari libur nasional dan cuti bersama Indonesia 2026–2027.
-// Akhir pekan, libur nasional, dan cuti bersama tidak dihitung sebagai hari kerja.
-const PA_HOLIDAYS = new Set([
- '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19',
- '2026-03-20','2026-03-21','2026-03-22','2026-03-23','2026-03-24','2026-04-03',
- '2026-04-05','2026-05-01','2026-05-14','2026-05-15','2026-05-27','2026-05-28',
- '2026-05-31','2026-06-01','2026-06-16','2026-08-17','2026-08-25','2026-12-24','2026-12-25',
- '2027-01-01','2027-01-05','2027-02-05','2027-02-06','2027-03-08','2027-03-09',
- '2027-03-10','2027-03-11','2027-03-12','2027-03-15','2027-03-25','2027-03-26',
- '2027-03-28','2027-05-01','2027-05-06','2027-05-17','2027-05-18','2027-05-19',
- '2027-05-20','2027-06-01','2027-06-06','2027-08-15','2027-08-17','2027-12-24',
- '2027-12-25','2027-12-26'
-]);
-function paIsWorkday(iso){
- if(!iso)return false;
- const d=new Date(iso+'T12:00:00');
- return d.getDay()!==0&&d.getDay()!==6&&!PA_HOLIDAYS.has(iso);
-}
-function paAddDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function paAddWorkdays(start,count){
- let d=start,added=0,guard=0;
- while(added<count&&guard<5000){if(paIsWorkday(d))added++;if(added<count)d=paAddDays(d,1);guard++}
- return d;
-}
-function paWorkdayCount(start,end){
- if(!start||!end||end<start)return 0;
- let n=0,d=start,guard=0;
- while(d<=end&&guard<5000){if(paIsWorkday(d))n++;d=paAddDays(d,1);guard++}
- return n;
-}
-function paStageDueDay(index){
- if(index<=1)return 1;
- if(index===2)return 2;
- if(index===3)return 3;
- if(index>=4&&index<=8)return 5;
- if(index===9)return 8;
- if(index===10||index===11)return 9;
- return 10;
-}
-function paStageDeadline(receivedDate,index){return paAddWorkdays(receivedDate,paStageDueDay(index)-1)}
-function paSpecimenTat(sp,entries,now=today()){
- const start=sp.date||'';
- const workdays=paWorkdayCount(start,now);
- const due=paAddWorkdays(start,9);
- const finished=entries.some(e=>e.stage===PA_STAGES[12]&&e.status==='Selesai');
- const pending=PA_STAGES.map((stage,i)=>({stage,index:i,record:entries.find(e=>e.stage===stage)}))
-  .filter(x=>x.record?.status!=='Selesai')
-  .map(x=>({...x,dueDay:paStageDueDay(x.index),dueDate:paStageDeadline(start,x.index)}))
-  .filter(x=>workdays>=x.dueDay)
-  .sort((a,b)=>a.dueDay-b.dueDay);
- const overdue=pending.filter(x=>workdays>x.dueDay);
- const dueNow=pending.filter(x=>workdays===x.dueDay);
- let level='ok',message='Sesuai jadwal';
- if(finished)message='Selesai';
- else if(overdue.length){level='danger';message=`Terlambat ${workdays-overdue[0].dueDay} hari kerja · ${overdue[0].stage.replace(/^\d+\.\s*/,'')}`}
- else if(dueNow.length){level='warn';message=`Monitoring hari ke-${workdays} belum lengkap`}
- else if(workdays>=8){level='warn';message=`Mendekati batas TAT · hari kerja ke-${workdays}/10`}
- else if(workdays===0){message='Menunggu hari kerja pertama'}
- return {workdays,due,finished,level,message,pending,overdue,dueNow};
-}
 let paMonitorFrom='',paMonitorTo='',pmiPAFrom='',pmiPATo='',editingControlGroup=null,paStageCursor={},paOpenSpecimenId='';
 function paProcessPage(){
  const allSpecimens=db['pa-specimens']||[];
@@ -455,13 +378,11 @@ function paProcessPage(){
   const selected=Math.max(0,Math.min(PA_STAGES.length-1,paStageCursor[sp.id]??(done?PA_STAGES.length-1:lastIdx+1)));
   const selectedStage=PA_STAGES[selected],existing=entries.find(x=>x.stage===selectedStage),meta=stageMeta(existing||{});
   const completed=entries.filter(x=>x.status==='Selesai').length,percent=Math.round(completed/PA_STAGES.length*100);
-  const tat=paSpecimenTat(sp,entries),tatDueLabel=tat.due?new Date(tat.due+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
-  const tatBadge=tat.level==='danger'?'danger':tat.level==='warn'?'warn':'good';
   const detail=entries.map(e=>{let m=stageMeta(e);return `<div class="pa-history-row"><div><b>${esc(e.stage)}</b><small>${esc(e.date||'—')} ${esc(e.time||'')} · ${esc(e.staff||'—')}</small><small>${esc(m.conformity||'Belum dinilai')} ${m.note?'· '+esc(m.note):''}</small></div><div class="actions"><span class="badge ${e.status==='Selesai'?'good':e.status==='Tertunda'?'warn':'info'}">${esc(e.status||'Tercatat')}</span><button class="btn small" data-pa-stage-edit="${e.id}">Edit</button><button class="btn small danger" data-pa-stage-delete="${e.id}">Hapus</button></div></div>`}).join('');
-  const stepButtons=PA_STAGES.map((st,i)=>{const rec=entries.find(x=>x.stage===st),dueDay=paStageDueDay(i),isLate=!rec||rec.status!=='Selesai'?tat.workdays>dueDay:false,isDue=!rec||rec.status!=='Selesai'?tat.workdays===dueDay:false;return `<button type="button" class="pa-step ${rec?.status==='Selesai'?'done':isLate?'pa-step-late':isDue?'pa-step-due':i===selected?'current':''}" data-pa-step="${sp.id}" data-step-index="${i}" title="${esc(st)} · target hari kerja ke-${dueDay}"><span>${i+1}</span><small>${esc(st.replace(/^\d+\.\s*/,''))}<em>HK ${dueDay}</em></small></button>`}).join('');
-  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span><span class="badge ${tatBadge}">${esc(tat.message)}</span><span class="pa-tat-due">TAT: ${esc(tatDueLabel)}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div></summary>
+  const stepButtons=PA_STAGES.map((st,i)=>{const rec=entries.find(x=>x.stage===st);return `<button type="button" class="pa-step ${rec?.status==='Selesai'?'done':i===selected?'current':''}" data-pa-step="${sp.id}" data-step-index="${i}" title="${esc(st)}"><span>${i+1}</span><small>${esc(st.replace(/^\d+\.\s*/,''))}</small></button>`}).join('');
+  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div><small class="muted">Klik untuk membuka monitoring spesimen</small></summary>
    <div class="pa-specimen-expanded">
-    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p><p class="pa-tat-detail">Penerimaan: ${esc(sp.date||'—')} · Tenggat TAT 10 hari kerja: <b>${esc(tatDueLabel)}</b> · Hari kerja berjalan: <b>${tat.workdays}/10</b></p><p class="pa-tat-detail ${tat.level==='danger'?'pa-alert-danger':tat.level==='warn'?'pa-alert-warn':''}">${esc(tat.message)}</p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
+    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
     <div class="pa-stepper">${stepButtons}</div>
     <div class="pa-current-stage"><div class="pa-current-title"><div><span class="muted">TAHAP ${selected+1} DARI ${PA_STAGES.length}</span><h3>${esc(selectedStage)}</h3></div><span class="badge ${existing?.status==='Selesai'?'good':existing?'warn':'info'}">${existing?.status==='Selesai'?'Selesai':existing?.status||'Belum dicatat'}</span></div>
      <div class="formgrid">
@@ -956,7 +877,7 @@ function bindPage(){
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act(b.dataset.action));
  document.querySelectorAll('[data-pa-next]').forEach(b=>b.onclick=()=>saveNextPAStage(b.dataset.paNext,b.dataset.stage));
  document.querySelectorAll('[data-pa-save-stage]').forEach(b=>b.onclick=()=>saveNextPAStage(b.dataset.paSaveStage,b.dataset.stage));
- document.querySelectorAll('.pa-specimen-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){paOpenSpecimenId=d.querySelector('[data-pa-step]')?.dataset.paStep||paOpenSpecimenId;document.querySelectorAll('.pa-specimen-accordion').forEach(other=>{if(other!==d)other.open=false;});}}));
+ document.querySelectorAll('.pa-specimen-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)paOpenSpecimenId=d.querySelector('[data-pa-step]')?.dataset.paStep||paOpenSpecimenId;}));
  document.querySelectorAll('[data-pa-step]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paStep;paStageCursor[b.dataset.paStep]=Number(b.dataset.stepIndex);render()});
  document.querySelectorAll('[data-pa-prev]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paPrev;paStageCursor[b.dataset.paPrev]=Math.max(0,(paStageCursor[b.dataset.paPrev]??0)-1);render()});
  document.querySelectorAll('[data-pa-next-step]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paNextStep;paStageCursor[b.dataset.paNextStep]=Math.min(PA_STAGES.length-1,(paStageCursor[b.dataset.paNextStep]??0)+1);render()});
@@ -1007,15 +928,6 @@ const performanceINM = [
 ["Kepatuhan identifikasi pasien","Melakukan identifikasi menggunakan minimal dua identitas sebelum pengambilan spesimen/tindakan dan memastikan kesesuaian label.","Observasi; audit identifikasi; rekaman registrasi/label.","Target INM RS: 100%*"],
 ["Pelaporan hasil kritis laboratorium","Mengenali hasil kritis dan menyampaikan kepada pihak yang berwenang sesuai SPO dalam batas waktu yang ditetapkan rumah sakit; mendokumentasikan komunikasi dan konfirmasi.","Log hasil kritis; waktu hasil dan waktu komunikasi; read-back/rekam komunikasi.","Target dan batas waktu mengikuti profil INM RS/SPO yang berlaku."]
 ];
-const performanceIMPRS = [
-["Sasaran Keselamatan Pasien (SKP)","Mendukung identifikasi pasien, komunikasi efektif hasil kritis, dan pencegahan risiko dalam proses pelayanan laboratorium.","Audit identifikasi; log hasil kritis; laporan insiden dan tindak lanjut."],
-["Pelayanan klinis prioritas","Memberikan dukungan pemeriksaan laboratorium pada pelayanan klinis prioritas sesuai penempatan, kompetensi, dan penugasan.","Logbook pemeriksaan; LIS; rekap pelayanan klinis prioritas."],
-["Tujuan strategis rumah sakit","Mendukung tujuan strategis rumah sakit melalui pelayanan laboratorium yang tepat, aman, dan sesuai standar.","Data capaian pelayanan; laporan mutu; bukti pelaksanaan tugas."],
-["Perbaikan sistem","Melaksanakan alur kerja, pencatatan, dokumentasi, dan penggunaan sistem informasi laboratorium secara tertib dan terintegrasi.","Rekaman SIMRS/LIS; checklist; dokumen dan laporan pelayanan."],
-["Manajemen risiko","Mengidentifikasi, melaporkan, dan menindaklanjuti kondisi berisiko atau ketidaksesuaian yang dapat memengaruhi mutu pemeriksaan dan keselamatan pasien.","Form risiko/ketidaksesuaian; laporan insiden; bukti tindak lanjut."],
-["Penelitian klinis dan program pendidikan kesehatan","Berpartisipasi dalam penelitian klinis dan/atau program pendidikan kesehatan apabila ada penugasan dan sesuai kewenangan.","Surat tugas; daftar hadir; laporan atau dokumentasi kegiatan."]
-];
-const performanceMonths = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const performanceUnit = [
 ["Ketepatan waktu pelayanan/TAT","Menyelesaikan tahapan tugas sesuai standar TAT tiap jenis pemeriksaan dan segera melaporkan hambatan.","Data LIS/TAT; log keterlambatan; rekap bulanan.","Sesuai target TAT dalam profil indikator unit."],
 ["Angka pengulangan pemeriksaan (repeat)","Melakukan pemeriksaan sesuai prosedur, mengevaluasi hasil tidak memenuhi syarat, dan menghindari pengulangan yang dapat dicegah.","Log repeat; alasan pengulangan; rekap mutu.","Sesuai target mutu unit yang ditetapkan."],
@@ -1025,40 +937,32 @@ const performanceUnit = [
 ];
 function performancePage(){
  const sel=window.performanceSelected||'';
- const rec=performanceRecords.find(x=>x.id===sel)||null, d=rec?.data||{};
- window.performanceLists=JSON.parse(JSON.stringify(d.customLists||{tasks:performanceTasks,inm:performanceINM,imprs:performanceIMPRS,unit:performanceUnit}));
- window.performanceSignatures=d.signatures||{};
- const lists=window.performanceLists;
- const scoreRows=(arr,key)=>arr.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td>${performanceMonths.map((m,mi)=>{const v=d.scores?.[key]?.[i]?.[mi]??'';return `<td><select class="perf-score-month" data-group="${key}" data-index="${i}" data-month="${mi}"><option value="">—</option>${[1,2,3,4].map(n=>`<option value="${n}" ${String(v)===String(n)?'selected':''}>${n}</option>`).join('')}<option value="NA" ${v==='NA'?'selected':''}>N/A</option></select></td>`}).join('')}<td class="perf-row-average" data-group="${key}" data-index="${i}">—</td><td><button type="button" class="btn small" data-perf-edit="${key}" data-index="${i}">Edit</button> <button type="button" class="btn small danger" data-perf-delete="${key}" data-index="${i}">Hapus</button></td></tr>`).join('');
- const monthHead=performanceMonths.map(m=>`<th>${m}</th>`).join('');
- const scoreTable=(arr,key,title)=>`<div class="panel"><div class="toolbar" style="justify-content:space-between"><h3>${title}</h3><button class="btn small" type="button" data-perf-add="${key}">＋ Tambah indikator</button></div><div class="tablewrap"><table class="perf-month-table"><thead><tr><th>No.</th><th>Komponen</th><th>Perilaku/uraian yang dinilai</th><th>Bukti objektif</th>${monthHead}<th>Rata-rata</th><th>Aksi</th></tr></thead><tbody>${scoreRows(arr,key)}</tbody></table></div></div>`;
- return pageHead('Penilaian Kinerja ATLM','Penilaian bulanan Januari–Desember berdasarkan uraian tugas, INM, IMP-RS, dan indikator mutu unit.',`${btn('Simpan Penilaian','perf-save','primary')}${btn('Cetak Tahunan','perf-print','primary')}${btn('Cetak Bulanan','perf-print-month','primary')}${btn('Unduh Word','perf-word')}`)+
+ const rec=performanceRecords.find(x=>x.id===sel)||null, d=rec?.data||{}; window.performanceSignatures=d.signatures||{};
+ const scoreRows=(arr,key)=>arr.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td><select class="perf-score" data-group="${key}" data-index="${i}"><option value="">Pilih</option><option value="1" ${String(d.scores?.[key]?.[i])==='1'?'selected':''}>1</option><option value="2" ${String(d.scores?.[key]?.[i])==='2'?'selected':''}>2</option><option value="3" ${String(d.scores?.[key]?.[i])==='3'?'selected':''}>3</option><option value="4" ${String(d.scores?.[key]?.[i])==='4'?'selected':''}>4</option><option value="NA" ${d.scores?.[key]?.[i]==='NA'?'selected':''}>N/A</option></select></td><td><input class="perf-note" data-group="${key}" data-index="${i}" value="${esc(d.notes?.[key]?.[i]||'')}" placeholder="Catatan penilai"></td></tr>`).join('');
+ return pageHead('Penilaian Kinerja ATLM','Formulir penilaian pelaksanaan tugas, kontribusi INM, dan indikator mutu unit.',`${btn('Simpan Penilaian','perf-save','primary')}${btn('Unduh Word','perf-word')}`)+
  `<div class="panel"><div class="toolbar"><select id="perf-record"><option value="">Penilaian baru</option>${performanceRecords.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)} — ${esc(x.date)}</option>`).join('')}</select><button class="btn" data-action="perf-new">Baru</button></div>
  <div class="formgrid">${field('perf-name','Nama ATLM',d.name||'')}${field('perf-nip','NIP',d.nip||'')}${field('perf-position','Jabatan',d.position||'Ahli Teknologi Laboratorium Medis (ATLM)')}${field('perf-period','Periode Penilaian',d.period||'')}${field('perf-assessor','Penilai',d.assessor||'')}${field('perf-date','Tanggal Penilaian',d.date||today(),'date')}${field('perf-unit','Unit Kerja',d.unit||'Instalasi Laboratorium')}${field('perf-assignment','Dasar Penugasan',d.assignment||'SPK dan Rincian Kewenangan Klinis')}</div></div>
- <div class="panel"><h3>A. Petunjuk Penilaian</h3><p>Penilaian dilakukan setiap bulan berdasarkan pelaksanaan tugas sesuai uraian tugas ATLM, SPK, RKK, SPO, dan kebijakan rumah sakit. Gunakan bukti objektif berupa observasi, telaah dokumen/rekaman, hasil monitoring, laporan mutu, atau wawancara.</p><p>Skala: 4 = Sangat Baik; 3 = Baik; 2 = Cukup; 1 = Kurang. Pilih N/A jika tidak relevan atau tidak ada kesempatan pelaksanaan; N/A dikeluarkan dari pembagi nilai.</p></div>
- ${scoreTable(lists.tasks,'tasks','B. Penilaian Pelaksanaan Uraian Tugas ATLM')}
- ${scoreTable(lists.inm,'inm','C. Penilaian Indikator Nasional Mutu (INM)')}
- ${scoreTable(lists.imprs,'imprs','D. Penilaian Indikator Mutu Prioritas Rumah Sakit (IMP-RS)')}
- ${scoreTable(lists.unit,'unit','E. Penilaian Indikator Mutu Prioritas Unit Laboratorium (IMP Unit)')}
- <div class="panel"><h3>F. Rekapitulasi Hasil Penilaian</h3><div id="perf-summary" class="notice">Nilai dihitung otomatis per bulan dan rekap tahunan.</div></div>
- <div class="panel"><h3>G. Catatan Evaluator dan Rencana Tindak Lanjut</h3><div class="formgrid">${area('perf-strength','Kekuatan/kinerja yang sudah baik',d.strength||'')}${area('perf-improve','Aspek yang perlu ditingkatkan',d.improve||'')}${area('perf-plan','Rencana tindak lanjut/pembinaan, penanggung jawab dan target waktu',d.plan||'')}${area('perf-recheck','Hasil evaluasi ulang',d.recheck||'')}</div><div class="formgrid" style="margin-top:12px">${field('perf-head','Kepala Instalasi Laboratorium',d.head||'')}${field('perf-coordinator','Koordinator Laboratorium',d.coordinator||'')}${field('perf-assessed','ATLM yang Dinilai',d.name||'')}</div><p class="muted">Tanda tangan dapat diunggah atau dibuat langsung melalui layar.</p><div class="formgrid">${['head','coordinator','assessed'].map(k=>`<div class="field"><label>Tanda tangan ${k==='head'?'Kepala Instalasi':k==='coordinator'?'Koordinator':'ATLM'}</label><div class="toolbar"><label class="btn small">Upload<input type="file" accept="image/*" data-perf-sign="${k}" hidden></label><button class="btn small" type="button" data-perf-draw="${k}">Tanda tangan langsung</button></div><img id="perf-sign-preview-${k}" src="${d.signatures?.[k]||''}" style="max-width:180px;max-height:65px;${d.signatures?.[k]?'':'display:none'}"></div>`).join('')}</div></div>`;
+ <div class="panel"><h3>A. Petunjuk Penilaian</h3><p>Penilaian berdasarkan pelaksanaan tugas sesuai uraian tugas ATLM, SPK, Rincian Kewenangan Klinis (RKK), SPO, dan kebijakan rumah sakit. Gunakan bukti objektif berupa observasi langsung, telaah dokumen/rekaman, hasil monitoring, laporan mutu, atau wawancara.</p><p>Skala: 4 = Sangat Baik; 3 = Baik; 2 = Cukup; 1 = Kurang. Jika tidak relevan atau tidak ada kesempatan pelaksanaan, pilih N/A dan keluarkan dari pembagi nilai. Jangan memberi nilai berdasarkan asumsi.</p></div>
+ <div class="panel"><h3>B. Penilaian Pelaksanaan Uraian Tugas ATLM</h3><div class="tablewrap"><table><tr><th>No.</th><th>Uraian Tugas</th><th>Aspek yang Dinilai</th><th>Bukti Objektif</th><th>Skor (1–4)</th><th>Catatan Penilai</th></tr>${scoreRows(performanceTasks,'tasks')}</table></div></div>
+ <div class="panel"><h3>C. Penilaian Indikator Nasional Mutu (INM) yang Relevan dengan Tugas ATLM</h3><p>Penilaian individu menilai kontribusi ATLM terhadap pencapaian indikator rumah sakit. Nilai indikator resmi tetap dihitung dan dilaporkan oleh penanggung jawab mutu sesuai profil indikator rumah sakit.</p><div class="tablewrap"><table><tr><th>No.</th><th>Indikator INM</th><th>Perilaku/Kontribusi yang Dinilai</th><th>Bukti Penilaian</th><th>Target Acuan</th><th>Skor (1–4)</th></tr>${performanceINM.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td><select class="perf-score" data-group="inm" data-index="${i}"><option value="">Pilih</option>${[1,2,3,4].map(n=>`<option ${String(d.scores?.inm?.[i])===String(n)?'selected':''}>${n}</option>`).join('')}<option value="NA" ${d.scores?.inm?.[i]==='NA'?'selected':''}>N/A</option></select></td></tr>`).join('')}</table></div></div>
+ <div class="panel"><h3>D. Penilaian Indikator Mutu Unit Laboratorium</h3><div class="tablewrap"><table><tr><th>No.</th><th>Indikator Mutu Unit</th><th>Perilaku/Kontribusi yang Dinilai</th><th>Bukti Penilaian</th><th>Target Acuan</th><th>Skor (1–4)</th></tr>${performanceUnit.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td><select class="perf-score" data-group="unit" data-index="${i}"><option value="">Pilih</option>${[1,2,3,4].map(n=>`<option ${String(d.scores?.unit?.[i])===String(n)?'selected':''}>${n}</option>`).join('')}<option value="NA" ${d.scores?.unit?.[i]==='NA'?'selected':''}>N/A</option></select></td></tr>`).join('')}</table></div></div>
+ <div class="panel"><h3>E. Rekapitulasi Hasil Penilaian</h3><div id="perf-summary" class="notice">Nilai dihitung dari komponen yang diberi skor. N/A dikeluarkan dari pembagi.</div></div>
+ <div class="panel"><h3>F. Catatan Evaluator dan Rencana Tindak Lanjut</h3><div class="formgrid">${area('perf-strength','Kekuatan/kinerja yang sudah baik',d.strength||'')}${area('perf-improve','Aspek yang perlu ditingkatkan',d.improve||'')}${area('perf-plan','Rencana tindak lanjut/pembinaan, penanggung jawab dan target waktu',d.plan||'')}${area('perf-recheck','Hasil evaluasi ulang',d.recheck||'')}</div><div class="formgrid" style="margin-top:12px">${field('perf-head','Kepala Instalasi Laboratorium',d.head||'')}${field('perf-coordinator','Koordinator Laboratorium',d.coordinator||'')}${field('perf-assessed','ATLM yang Dinilai',d.name||'')}</div><p class="muted">Tanda tangan setiap pihak dapat diunggah atau dibuat langsung melalui layar.</p><div class="formgrid">${['head','coordinator','assessed'].map(k=>`<div class="field"><label>Tanda tangan ${k==='head'?'Kepala Instalasi':k==='coordinator'?'Koordinator':'ATLM'}</label><div class="toolbar"><label class="btn small">Upload<input type="file" accept="image/*" data-perf-sign="${k}" hidden></label><button class="btn small" type="button" data-perf-draw="${k}">Tanda tangan langsung</button></div><img id="perf-sign-preview-${k}" src="${d.signatures?.[k]||''}" style="max-width:180px;max-height:65px;${d.signatures?.[k]?'':'display:none'}"></div>`).join('')}</div></div>`;
 }
 function performanceCollect(){
  const v=id=>document.getElementById(id)?.value||'';
- const lists=window.performanceLists||{tasks:performanceTasks,inm:performanceINM,imprs:performanceIMPRS,unit:performanceUnit};
- const scores={tasks:[],inm:[],imprs:[],unit:[]};
- document.querySelectorAll('.perf-score-month').forEach(x=>{const k=x.dataset.group,i=+x.dataset.index,m=+x.dataset.month;scores[k][i]=scores[k][i]||Array(12).fill('');scores[k][i][m]=x.value});
+ const scores={tasks:[],inm:[],unit:[]},notes={tasks:[],inm:[],unit:[]};
+ document.querySelectorAll('.perf-score').forEach(x=>{scores[x.dataset.group][+x.dataset.index]=x.value});
+ document.querySelectorAll('.perf-note').forEach(x=>{notes[x.dataset.group][+x.dataset.index]=x.value});
  const signatures=window.performanceSignatures||{};
- return {name:v('perf-name'),nip:v('perf-nip'),position:v('perf-position'),period:v('perf-period'),assessor:v('perf-assessor'),date:v('perf-date'),unit:v('perf-unit'),assignment:v('perf-assignment'),scores,customLists:lists,strength:v('perf-strength'),improve:v('perf-improve'),plan:v('perf-plan'),recheck:v('perf-recheck'),head:v('perf-head'),coordinator:v('perf-coordinator'),signatures};
+ return {name:v('perf-name'),nip:v('perf-nip'),position:v('perf-position'),period:v('perf-period'),assessor:v('perf-assessor'),date:v('perf-date'),unit:v('perf-unit'),assignment:v('perf-assignment'),scores,notes,strength:v('perf-strength'),improve:v('perf-improve'),plan:v('perf-plan'),recheck:v('perf-recheck'),head:v('perf-head'),coordinator:v('perf-coordinator'),signatures};
 }
 function performanceSummary(d){
- const lists=d.customLists||{tasks:performanceTasks,inm:performanceINM,imprs:performanceIMPRS,unit:performanceUnit};
- const groups=[['tasks','Pelaksanaan uraian tugas ATLM',lists.tasks.length],['inm','Indikator Nasional Mutu (INM)',lists.inm.length],['imprs','Indikator Mutu Prioritas Rumah Sakit (IMP-RS)',lists.imprs.length],['unit','Indikator Mutu Prioritas Unit (IMP Unit)',lists.unit.length]];
- let html='<div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Jumlah skor</th><th>Skor maksimal</th><th>Nilai (%)</th></tr></thead><tbody>',annual=[];
- for(const [k,label] of groups){const a=(d.scores?.[k]||[]).flat().filter(x=>x!==''&&x!=='NA').map(Number),sum=a.reduce((x,y)=>x+y,0),max=a.length*4,pct=max?sum/max*100:null;annual.push(pct);html+=`<tr><td>${label}</td><td>${sum}</td><td>${max}</td><td>${pct===null?'—':pct.toFixed(2)+'%'}</td></tr>`}
- const valid=annual.filter(x=>x!==null),total=valid.length?valid.reduce((x,y)=>x+y,0)/valid.length:null,cat=total===null?'Belum dinilai':total>=91?'Sangat Baik':total>=76?'Baik':total>=61?'Cukup – perlu pembinaan':'Kurang – perlu rencana perbaikan kinerja';
- html+=`<tr><th>TOTAL</th><th>—</th><th>—</th><th>${total===null?'—':total.toFixed(2)+'%'}</th></tr></tbody></table></div><p><b>Kategori:</b> ${cat}</p>`;
- html+=`<div class="tablewrap"><table><thead><tr><th>Bulan</th>${groups.map(g=>`<th>${g[1]}</th>`).join('')}<th>Nilai akhir</th></tr></thead><tbody>${performanceMonths.map((m,mi)=>{const vals=groups.map(([k,,n])=>{const a=(d.scores?.[k]||[]).map(r=>r?.[mi]).filter(x=>x!==''&&x!=='NA'&&x!==undefined).map(Number);return a.length?a.reduce((a,b)=>a+b,0)/(a.length*4)*100:null});const good=vals.filter(x=>x!==null),avg=good.length?good.reduce((a,b)=>a+b,0)/good.length:null;return `<tr><td>${m}</td>${vals.map(x=>`<td>${x===null?'—':x.toFixed(1)+'%'}</td>`).join('')}<td>${avg===null?'—':avg.toFixed(1)+'%'}</td></tr>`}).join('')}</tbody></table></div>`;
+ const groups=[['tasks','Pelaksanaan 10 uraian tugas'],['inm','Kontribusi terhadap INM'],['unit','Indikator mutu unit']];
+ let html='<table><tr><th>Komponen</th><th>Jumlah Skor</th><th>Skor Maksimal</th><th>Nilai (%)</th></tr>',values=[];
+ for(const [k,label] of groups){let a=(d.scores?.[k]||[]).filter(x=>x!==''&&x!=='NA').map(Number),sum=a.reduce((x,y)=>x+y,0),max=a.length*4,pct=max?sum/max*100:null;values.push(pct);html+=`<tr><td>${label}</td><td>${sum}</td><td>${max}</td><td>${pct===null?'—':pct.toFixed(2)+'%'}</td></tr>`}
+ let valid=values.filter(x=>x!==null),total=valid.length?valid.reduce((x,y)=>x+y,0)/valid.length:null,cat=total===null?'Belum dinilai':total>=91?'Sangat Baik':total>=76?'Baik':total>=61?'Cukup – perlu pembinaan':'Kurang – perlu rencana perbaikan kinerja';
+ html+=`<tr><th>TOTAL</th><th>—</th><th>—</th><th>${total===null?'—':total.toFixed(2)+'%'}</th></tr></table><p><b>Kategori:</b> ${cat}</p><p class="muted">Nilai akhir menggunakan rata-rata nilai tiga komponen yang memiliki skor. N/A dikeluarkan dari pembagi.</p>`;
  return {html,total,cat};
 }
 async function performanceSave(){
@@ -1068,43 +972,27 @@ async function performanceSave(){
  const {error}=await sb.from('qa_monev').upsert(payload,{onConflict:'id'});if(error){alert('Gagal menyimpan: '+error.message);return}
  await loadDb();window.performanceSelected=id;render();alert('Penilaian kinerja tersimpan.');
 }
-function performanceUpdateRowAverages(){document.querySelectorAll('.perf-row-average').forEach(cell=>{const k=cell.dataset.group,i=+cell.dataset.index;const a=[...document.querySelectorAll(`.perf-score-month[data-group="${k}"][data-index="${i}"]`)].map(x=>x.value).filter(x=>x!==''&&x!=='NA').map(Number);cell.textContent=a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'—'});}
 function performanceBind(){
  document.getElementById('perf-record')?.addEventListener('change',e=>{window.performanceSelected=e.target.value;window.performanceSignatures={};render()});
  document.querySelector('[data-action="perf-new"]')?.addEventListener('click',()=>{window.performanceSelected='';window.performanceSignatures={};render()});
  document.querySelector('[data-action="perf-save"]')?.addEventListener('click',performanceSave);
  document.querySelector('[data-action="perf-word"]')?.addEventListener('click',()=>performanceWord());
- document.querySelector('[data-action="perf-print"]')?.addEventListener('click',()=>performancePrint(null));
- document.querySelector('[data-action="perf-print-month"]')?.addEventListener('click',()=>{const m=prompt('Nomor bulan yang dicetak (1=Januari sampai 12=Desember):','1');if(m===null)return;const n=Number(m);if(!Number.isInteger(n)||n<1||n>12){alert('Masukkan angka 1 sampai 12.');return}performancePrint(n-1)});
- document.querySelectorAll('[data-perf-add],[data-perf-edit],[data-perf-delete]').forEach(b=>b.addEventListener('click',()=>{
-  const k=b.dataset.perfAdd||b.dataset.perfEdit||b.dataset.perfDelete, i=Number(b.dataset.index), arr=window.performanceLists[k];
-  if(b.dataset.perfDelete!==undefined){if(!confirm('Hapus indikator ini?'))return;arr.splice(i,1)}
-  else {const old=arr[i]||['','',''];const a=prompt('Nama/komponen indikator:',old[0]||'');if(a===null)return;const desc=prompt('Uraian/perilaku yang dinilai:',old[1]||'');if(desc===null)return;const evidence=prompt('Bukti objektif:',old[2]||'');if(evidence===null)return;const item=[a,desc,evidence];if(b.dataset.perfAdd!==undefined)arr.push(item);else arr[i]=item;}
-  render();
- }));
- document.querySelectorAll('.perf-score-month').forEach(x=>x.addEventListener('change',()=>{let d=performanceCollect();document.getElementById('perf-summary').innerHTML=performanceSummary(d).html;performanceUpdateRowAverages()}));
+ document.querySelectorAll('.perf-score').forEach(x=>x.addEventListener('change',()=>{let d=performanceCollect();document.getElementById('perf-summary').innerHTML=performanceSummary(d).html}));
  document.querySelectorAll('[data-perf-sign]').forEach(x=>x.addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{window.performanceSignatures=window.performanceSignatures||{};window.performanceSignatures[x.dataset.perfSign]=rd.result;let img=document.getElementById('perf-sign-preview-'+x.dataset.perfSign);img.src=rd.result;img.style.display='block'};rd.readAsDataURL(f)}));
  document.querySelectorAll('[data-perf-draw]').forEach(x=>x.addEventListener('click',()=>performanceSignPad(x.dataset.perfDraw)));
- document.getElementById('perf-summary').innerHTML=performanceSummary(performanceCollect()).html;performanceUpdateRowAverages();
+ document.getElementById('perf-summary').innerHTML=performanceSummary(performanceCollect()).html;
 }
 function performanceSignPad(key){
  const box=document.createElement('div');box.className='modalback show';box.innerHTML='<div class="modal" style="max-width:600px"><h3>Tanda tangan</h3><canvas width="520" height="190" style="width:100%;border:1px solid #aaa;touch-action:none"></canvas><div class="actions"><button class="btn" data-clear>Hapus</button><button class="btn primary" data-save>Simpan</button><button class="btn" data-close>Tutup</button></div></div>';document.body.appendChild(box);
  const c=box.querySelector('canvas'),ctx=c.getContext('2d');ctx.lineWidth=2.5;ctx.lineCap='round';let drawing=false;const pos=e=>{let r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId);let[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)};c.onpointermove=e=>{if(!drawing)return;let[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()};c.onpointerup=()=>drawing=false;
  box.querySelector('[data-clear]').onclick=()=>ctx.clearRect(0,0,c.width,c.height);box.querySelector('[data-close]').onclick=()=>box.remove();box.querySelector('[data-save]').onclick=()=>{window.performanceSignatures=window.performanceSignatures||{};window.performanceSignatures[key]=c.toDataURL('image/png');let img=document.getElementById('perf-sign-preview-'+key);img.src=window.performanceSignatures[key];img.style.display='block';box.remove()};
 }
-function performancePrint(monthIndex=null){
- const d=performanceCollect(),escH=esc,months=monthIndex===null?performanceMonths:[performanceMonths[monthIndex]];
- const lists=d.customLists||{tasks:performanceTasks,inm:performanceINM,imprs:performanceIMPRS,unit:performanceUnit};
- const groups=[['I. PELAKSANAAN URAIAN TUGAS ATLM','tasks',lists.tasks],['II. INDIKATOR NASIONAL MUTU (INM)','inm',lists.inm],['III. INDIKATOR MUTU PRIORITAS RUMAH SAKIT (IMP-RS)','imprs',lists.imprs],['IV. INDIKATOR MUTU PRIORITAS UNIT LABORATORIUM','unit',lists.unit]];
- const header=`<div class="kop"><img src="${ASEMBAGUS_KOP_PNG}"></div><h2>FORMULIR PENILAIAN KINERJA STAF</h2><h3>AHLI TEKNOLOGI LABORATORIUM MEDIS (ATLM)</h3><h3>INSTALASI LABORATORIUM UOBK RSUD ASEMBAGUS</h3>`;
- const identity=`<table class="identity"><tr><td>Nama ATLM</td><td>: ${escH(d.name)}</td><td>Periode Penilaian</td><td>: ${escH(d.period)}</td></tr><tr><td>NIP</td><td>: ${escH(d.nip)}</td><td>Unit Kerja</td><td>: ${escH(d.unit)}</td></tr><tr><td>Jabatan</td><td>: ${escH(d.position)}</td><td>Penilai</td><td>: ${escH(d.assessor)}</td></tr><tr><td>Dasar Penugasan</td><td>: ${escH(d.assignment)}</td><td>Tanggal Penilaian</td><td>: ${escH(d.date)}</td></tr></table>`;
- const section=(title,key,arr)=>{const rows=arr.map((x,i)=>{const vals=months.map(m=>{const mi=performanceMonths.indexOf(m);return d.scores?.[key]?.[i]?.[mi]||'—'});const a=(d.scores?.[key]?.[i]||[]).filter(v=>v!==''&&v!=='NA'&&v!==undefined).map(Number);const avg=a.length?(a.reduce((u,v)=>u+v,0)/a.length).toFixed(2):'—';return `<tr><td>${i+1}</td><td>${escH(x[0])}</td><td>${escH(x[1])}</td>${vals.map(v=>`<td class="score">${escH(v)}</td>`).join('')}${monthIndex===null?`<td class="score">${avg}</td>`:''}</tr>`}).join('');return `<h4>${title}</h4><table class="scoretable"><thead><tr><th>No.</th><th>Uraian/Indikator</th><th>Aspek/kontribusi yang dinilai</th>${months.map(m=>`<th>${m}</th>`).join('')}${monthIndex===null?'<th>Rata-rata</th>':''}</tr></thead><tbody>${rows}</tbody></table>`};
- const summary=performanceSummary(d);
- const foot=`<h4>V. REKAPITULASI DAN CATATAN PENILAIAN ${monthIndex===null?'TAHUNAN':'BULAN '+months[0].toUpperCase()}</h4>${monthIndex===null?summary.html:`<p>Penilaian khusus bulan ${months[0]}.</p>`}<p><b>Kekuatan/kinerja yang sudah baik:</b> ${escH(d.strength)}<br><b>Aspek yang perlu ditingkatkan:</b> ${escH(d.improve)}<br><b>Rencana tindak lanjut/pembinaan:</b> ${escH(d.plan)}<br><b>Hasil evaluasi ulang:</b> ${escH(d.recheck)}</p><table class="sign"><tr><td>Mengetahui,<br>Kepala Instalasi Laboratorium<br><br><br>${escH(d.head||'................................')}</td><td>Koordinator Laboratorium<br><br><br><br>${escH(d.coordinator||'................................')}</td><td>Yang Dinilai,<br>ATLM<br><br><br>${escH(d.name||'................................')}</td></tr></table>`;
- const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk mencetak formulir.');return}
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Penilaian Kinerja ATLM</title><style>@page{size:${monthIndex===null?'A3 landscape':'A4 landscape'};margin:10mm}*{box-sizing:border-box}body{font:9pt Arial,sans-serif;color:#111;margin:0} .kop{text-align:center;margin:0 0 5mm}.kop img{width:100%;max-height:32mm;object-fit:contain}h2,h3{text-align:center;margin:2px 0}h2{font-size:13pt}h3{font-size:10pt}.identity{width:100%;border-collapse:collapse;margin:6mm 0 4mm}.identity td{border:0;padding:3px 5px;font-size:9pt}.identity td:nth-child(odd){font-weight:bold;width:13%}.scoretable{width:100%;border-collapse:collapse;table-layout:fixed;margin:2mm 0 5mm;page-break-inside:auto}.scoretable th,.scoretable td{border:1px solid #444;padding:3px;vertical-align:middle;overflow-wrap:anywhere}.scoretable th{background:#e7edf5;text-align:center;font-weight:bold}.scoretable th:nth-child(1){width:3%}.scoretable th:nth-child(2){width:17%}.scoretable th:nth-child(3){width:23%}.scoretable th:nth-child(n+4){width:4.4%}.score{text-align:center}h4{font-size:10pt;margin:5mm 0 2mm;background:#d9eaf7;padding:5px;page-break-after:avoid}.sign{width:100%;margin-top:15mm;border-collapse:collapse}.sign td{border:0;text-align:center;width:33%;vertical-align:top}.scoretable tr{page-break-inside:avoid}thead{display:table-header-group}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>${header}${identity}<h4>A. PETUNJUK PENILAIAN</h4><p>Skala: 4 = Sangat Baik; 3 = Baik; 2 = Cukup; 1 = Kurang. N/A dikeluarkan dari pembagi nilai. Penilaian berdasarkan bukti objektif pelaksanaan tugas dan kontribusi ATLM.</p>${groups.map(g=>section(g[0],g[1],g[2])).join('')}${foot}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+function performanceWord(){
+ const d=performanceCollect(),sum=performanceSummary(d),escH=esc;
+ const rows=(arr,key)=>arr.map((x,i)=>`<tr><td>${i+1}</td><td>${escH(x[0])}</td><td>${escH(x[1])}</td><td>${escH(x[2])}</td><td>${escH(d.scores?.[key]?.[i]||'—')}</td><td>${escH(d.notes?.[key]?.[i]||'')}</td></tr>`).join('');
+ let body=`<h2 style="text-align:center">FORMULIR PENILAIAN KINERJA<br>AHLI TEKNOLOGI LABORATORIUM MEDIS (ATLM)<br>INSTALASI LABORATORIUM</h2><p>Nama ATLM: ${escH(d.name)} &nbsp; NIP: ${escH(d.nip)} &nbsp; Periode: ${escH(d.period)}<br>Jabatan: ${escH(d.position)} &nbsp; Penilai: ${escH(d.assessor)}<br>Dasar Penugasan: ${escH(d.assignment)} &nbsp; Tanggal: ${escH(d.date)}</p><h3>A. PETUNJUK PENILAIAN</h3><p>Skala 4 = Sangat Baik; 3 = Baik; 2 = Cukup; 1 = Kurang. N/A dikeluarkan dari pembagi nilai.</p><h3>B. PENILAIAN PELAKSANAAN URAIAN TUGAS ATLM</h3><table><tr><th>No.</th><th>Uraian Tugas</th><th>Aspek yang Dinilai</th><th>Bukti Objektif</th><th>Skor</th><th>Catatan</th></tr>${rows(performanceTasks,'tasks')}</table><h3>C. PENILAIAN INDIKATOR NASIONAL MUTU (INM)</h3><table><tr><th>No.</th><th>Indikator</th><th>Kontribusi</th><th>Bukti</th><th>Target</th><th>Skor</th></tr>${performanceINM.map((x,i)=>`<tr><td>${i+1}</td>${x.map(y=>`<td>${escH(y)}</td>`).join('')}<td>${escH(d.scores?.inm?.[i]||'—')}</td></tr>`).join('')}</table><h3>D. PENILAIAN INDIKATOR MUTU UNIT LABORATORIUM</h3><table><tr><th>No.</th><th>Indikator</th><th>Kontribusi</th><th>Bukti</th><th>Target</th><th>Skor</th></tr>${performanceUnit.map((x,i)=>`<tr><td>${i+1}</td>${x.map(y=>`<td>${escH(y)}</td>`).join('')}<td>${escH(d.scores?.unit?.[i]||'—')}</td></tr>`).join('')}</table><h3>E. REKAPITULASI HASIL PENILAIAN</h3>${sum.html}<h3>F. CATATAN EVALUATOR DAN RENCANA TINDAK LANJUT</h3><p>Kekuatan: ${escH(d.strength)}<br>Aspek yang perlu ditingkatkan: ${escH(d.improve)}<br>Rencana tindak lanjut: ${escH(d.plan)}<br>Hasil evaluasi ulang: ${escH(d.recheck)}</p><p style="text-align:center">Situbondo, ${escH(d.date)}<br>Mengetahui,<br>Kepala Instalasi Laboratorium<br><br><br>${escH(d.head)}<br><br>Koordinator Laboratorium<br><br><br>${escH(d.coordinator)}<br><br>Yang Dinilai,<br>ATLM<br><br><br>${escH(d.name)}</p>`;
+ downloadWordHtml('Penilaian_Kinerja_ATLM_'+(d.name||'').replace(/\s+/g,'_')+'.docx','',body);
 }
-function performanceWord(){performancePrint()}
 
 function umandokPage(){
  const selected=window.umandokSelected||umandokMeetings[0]?.id||'';window.umandokSelected=selected;
