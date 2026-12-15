@@ -70,6 +70,31 @@
 @media(max-width:700px){.pa-list-line{align-items:flex-start;flex-wrap:wrap;gap:8px}.pa-list-line>b{min-width:55%;font-size:13px}.pa-detail-header{align-items:flex-start;flex-direction:column}.pa-step{min-width:100px}.pa-history-row{align-items:flex-start;flex-direction:column}.pa-wizard-actions{flex-wrap:wrap}.pa-wizard-actions button{flex:1}}
 
 
+
+/* Compact PA specimen list and TAT alerts */
+.pa-specimen-list{gap:7px}
+.pa-specimen-accordion{border-radius:11px;box-shadow:none}
+.pa-specimen-summary{padding:9px 13px}
+.pa-list-line{gap:10px;min-height:25px;padding-right:22px;flex-wrap:wrap}
+.pa-list-line>b{font-size:13px;flex:1 1 150px}
+.pa-date-pill{padding:5px 8px;font-size:11px}
+.pa-list-status{font-size:11px}
+.pa-tat-due{font-size:11px;color:#64748b;white-space:nowrap}
+.pa-summary-progress{margin:5px 24px 1px 0;height:4px}
+.pa-specimen-expanded{padding:14px}
+.pa-tat-detail{font-size:12px;margin:5px 0 0;color:#64748b}
+.pa-alert-danger{color:#b42318!important;font-weight:700}
+.pa-alert-warn{color:#a15c00!important;font-weight:700}
+.pa-step small em{display:block;font-style:normal;font-size:9px;opacity:.75;margin-top:3px}
+.pa-step.pa-step-late{border-color:#ef9a9a;background:#fff1f0;color:#a61b1b}
+.pa-step.pa-step-late>span{background:#c62828;color:#fff}
+.pa-step.pa-step-due{border-color:#f2c46d;background:#fff8e6;color:#8a5300}
+.pa-step.pa-step-due>span{background:#d99216;color:#fff}
+.pa-step.done{border-color:#b9e3d0;background:#f1fbf6;color:#176b48}
+.pa-step.done>span{background:#16845b;color:#fff}
+.pa-specimen-summary:after{margin-top:-18px}
+@media(max-width:850px){.pa-list-line{gap:6px}.pa-list-line>b{flex:1 1 55%}.pa-tat-due{flex-basis:auto}}
+
 /* Registered control groups: keep details and actions side by side */
 .control-group-row{
  display:grid;
@@ -358,6 +383,67 @@ function getDriveFolder(){return localStorage.getItem('lq_drive_'+active)||''}
 function settings(){return pageHead('Pengaturan RS','Kelola folder bukti dukung dan fasilitas Supabase yang terhubung.',btn('Tambah RS','add-facility','primary'))+`<div class="panel"><h3>Folder Google Drive tujuan bukti dukung SKP</h3><div class="field"><label>URL folder Google Drive</label><input id="driveFolderUrl" type="url" placeholder="https://drive.google.com/drive/folders/..." value="${esc(getDriveFolder())}"></div><div class="actions" style="margin-top:10px"><button class="btn primary" id="saveDriveFolder">Simpan folder tujuan</button>${getDriveFolder()?'<button class="btn" id="openDriveFolder">Buka Google Drive</button>':''}</div><p class="muted">Pengaturan ini menyimpan alamat folder tujuan per RS. Pada prototipe, tombol Drive membuka folder tersebut. Unggah otomatis ke Google Drive memerlukan otorisasi Google Drive dan integrasi backend pada tahap setelah prototipe disetujui.</p></div><div class="panel"><h3>Fasilitas yang terhubung ke akun</h3><div class="tablewrap"><table><tr><th>Nama RS/Laboratorium</th><th>ID lokal</th><th>Aksi</th></tr>${facilities.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.id===active?' <span class="badge good">Aktif</span>':''}</td><td>${esc(f.id)}</td><td>${btn('Ubah nama','rename:'+f.id,'small')}</td></tr>`).join('')}</table></div><p class="muted">Data fasilitas dan seluruh transaksi tersimpan di Supabase. Semua anggota dalam fasilitas memiliki hak akses yang sama.</p></div>`}
 const PA_STAGES=schemas['pa-process'].fields.find(f=>f[0]==='stage')[3];
 function stageMeta(rec){const raw=String(rec?.note||'');const m={};if(raw.startsWith('Kesesuaian: ')){const parts=raw.split(' | Keterangan: ');m.conformity=parts[0].replace('Kesesuaian: ','');m.note=parts[1]||'';}else{m.conformity='';m.note=raw;}return m}
+
+// Kalender hari libur nasional dan cuti bersama Indonesia 2026–2027.
+// Akhir pekan, libur nasional, dan cuti bersama tidak dihitung sebagai hari kerja.
+const PA_HOLIDAYS = new Set([
+ '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19',
+ '2026-03-20','2026-03-21','2026-03-22','2026-03-23','2026-03-24','2026-04-03',
+ '2026-04-05','2026-05-01','2026-05-14','2026-05-15','2026-05-27','2026-05-28',
+ '2026-05-31','2026-06-01','2026-06-16','2026-08-17','2026-08-25','2026-12-24','2026-12-25',
+ '2027-01-01','2027-01-05','2027-02-05','2027-02-06','2027-03-08','2027-03-09',
+ '2027-03-10','2027-03-11','2027-03-12','2027-03-15','2027-03-25','2027-03-26',
+ '2027-03-28','2027-05-01','2027-05-06','2027-05-17','2027-05-18','2027-05-19',
+ '2027-05-20','2027-06-01','2027-06-06','2027-08-15','2027-08-17','2027-12-24',
+ '2027-12-25','2027-12-26'
+]);
+function paIsWorkday(iso){
+ if(!iso)return false;
+ const d=new Date(iso+'T12:00:00');
+ return d.getDay()!==0&&d.getDay()!==6&&!PA_HOLIDAYS.has(iso);
+}
+function paAddDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function paAddWorkdays(start,count){
+ let d=start,added=0,guard=0;
+ while(added<count&&guard<5000){if(paIsWorkday(d))added++;if(added<count)d=paAddDays(d,1);guard++}
+ return d;
+}
+function paWorkdayCount(start,end){
+ if(!start||!end||end<start)return 0;
+ let n=0,d=start,guard=0;
+ while(d<=end&&guard<5000){if(paIsWorkday(d))n++;d=paAddDays(d,1);guard++}
+ return n;
+}
+function paStageDueDay(index){
+ if(index<=1)return 1;
+ if(index===2)return 2;
+ if(index===3)return 3;
+ if(index>=4&&index<=8)return 5;
+ if(index===9)return 8;
+ if(index===10||index===11)return 9;
+ return 10;
+}
+function paStageDeadline(receivedDate,index){return paAddWorkdays(receivedDate,paStageDueDay(index)-1)}
+function paSpecimenTat(sp,entries,now=today()){
+ const start=sp.date||'';
+ const workdays=paWorkdayCount(start,now);
+ const due=paAddWorkdays(start,9);
+ const finished=entries.some(e=>e.stage===PA_STAGES[12]&&e.status==='Selesai');
+ const pending=PA_STAGES.map((stage,i)=>({stage,index:i,record:entries.find(e=>e.stage===stage)}))
+  .filter(x=>x.record?.status!=='Selesai')
+  .map(x=>({...x,dueDay:paStageDueDay(x.index),dueDate:paStageDeadline(start,x.index)}))
+  .filter(x=>workdays>=x.dueDay)
+  .sort((a,b)=>a.dueDay-b.dueDay);
+ const overdue=pending.filter(x=>workdays>x.dueDay);
+ const dueNow=pending.filter(x=>workdays===x.dueDay);
+ let level='ok',message='Sesuai jadwal';
+ if(finished)message='Selesai';
+ else if(overdue.length){level='danger';message=`Terlambat ${workdays-overdue[0].dueDay} hari kerja · ${overdue[0].stage.replace(/^\d+\.\s*/,'')}`}
+ else if(dueNow.length){level='warn';message=`Monitoring hari ke-${workdays} belum lengkap`}
+ else if(workdays>=8){level='warn';message=`Mendekati batas TAT · hari kerja ke-${workdays}/10`}
+ else if(workdays===0){message='Menunggu hari kerja pertama'}
+ return {workdays,due,finished,level,message,pending,overdue,dueNow};
+}
 let paMonitorFrom='',paMonitorTo='',pmiPAFrom='',pmiPATo='',editingControlGroup=null,paStageCursor={},paOpenSpecimenId='';
 function paProcessPage(){
  const allSpecimens=db['pa-specimens']||[];
@@ -369,11 +455,13 @@ function paProcessPage(){
   const selected=Math.max(0,Math.min(PA_STAGES.length-1,paStageCursor[sp.id]??(done?PA_STAGES.length-1:lastIdx+1)));
   const selectedStage=PA_STAGES[selected],existing=entries.find(x=>x.stage===selectedStage),meta=stageMeta(existing||{});
   const completed=entries.filter(x=>x.status==='Selesai').length,percent=Math.round(completed/PA_STAGES.length*100);
+  const tat=paSpecimenTat(sp,entries),tatDueLabel=tat.due?new Date(tat.due+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
+  const tatBadge=tat.level==='danger'?'danger':tat.level==='warn'?'warn':'good';
   const detail=entries.map(e=>{let m=stageMeta(e);return `<div class="pa-history-row"><div><b>${esc(e.stage)}</b><small>${esc(e.date||'—')} ${esc(e.time||'')} · ${esc(e.staff||'—')}</small><small>${esc(m.conformity||'Belum dinilai')} ${m.note?'· '+esc(m.note):''}</small></div><div class="actions"><span class="badge ${e.status==='Selesai'?'good':e.status==='Tertunda'?'warn':'info'}">${esc(e.status||'Tercatat')}</span><button class="btn small" data-pa-stage-edit="${e.id}">Edit</button><button class="btn small danger" data-pa-stage-delete="${e.id}">Hapus</button></div></div>`}).join('');
-  const stepButtons=PA_STAGES.map((st,i)=>{const rec=entries.find(x=>x.stage===st);return `<button type="button" class="pa-step ${rec?.status==='Selesai'?'done':i===selected?'current':''}" data-pa-step="${sp.id}" data-step-index="${i}" title="${esc(st)}"><span>${i+1}</span><small>${esc(st.replace(/^\d+\.\s*/,''))}</small></button>`}).join('');
-  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div><small class="muted">Klik untuk membuka monitoring spesimen</small></summary>
+  const stepButtons=PA_STAGES.map((st,i)=>{const rec=entries.find(x=>x.stage===st),dueDay=paStageDueDay(i),isLate=!rec||rec.status!=='Selesai'?tat.workdays>dueDay:false,isDue=!rec||rec.status!=='Selesai'?tat.workdays===dueDay:false;return `<button type="button" class="pa-step ${rec?.status==='Selesai'?'done':isLate?'pa-step-late':isDue?'pa-step-due':i===selected?'current':''}" data-pa-step="${sp.id}" data-step-index="${i}" title="${esc(st)} · target hari kerja ke-${dueDay}"><span>${i+1}</span><small>${esc(st.replace(/^\d+\.\s*/,''))}<em>HK ${dueDay}</em></small></button>`}).join('');
+  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span><span class="badge ${tatBadge}">${esc(tat.message)}</span><span class="pa-tat-due">TAT: ${esc(tatDueLabel)}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div></summary>
    <div class="pa-specimen-expanded">
-    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
+    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p><p class="pa-tat-detail">Penerimaan: ${esc(sp.date||'—')} · Tenggat TAT 10 hari kerja: <b>${esc(tatDueLabel)}</b> · Hari kerja berjalan: <b>${tat.workdays}/10</b></p><p class="pa-tat-detail ${tat.level==='danger'?'pa-alert-danger':tat.level==='warn'?'pa-alert-warn':''}">${esc(tat.message)}</p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
     <div class="pa-stepper">${stepButtons}</div>
     <div class="pa-current-stage"><div class="pa-current-title"><div><span class="muted">TAHAP ${selected+1} DARI ${PA_STAGES.length}</span><h3>${esc(selectedStage)}</h3></div><span class="badge ${existing?.status==='Selesai'?'good':existing?'warn':'info'}">${existing?.status==='Selesai'?'Selesai':existing?.status||'Belum dicatat'}</span></div>
      <div class="formgrid">
@@ -868,7 +956,7 @@ function bindPage(){
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act(b.dataset.action));
  document.querySelectorAll('[data-pa-next]').forEach(b=>b.onclick=()=>saveNextPAStage(b.dataset.paNext,b.dataset.stage));
  document.querySelectorAll('[data-pa-save-stage]').forEach(b=>b.onclick=()=>saveNextPAStage(b.dataset.paSaveStage,b.dataset.stage));
- document.querySelectorAll('.pa-specimen-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)paOpenSpecimenId=d.querySelector('[data-pa-step]')?.dataset.paStep||paOpenSpecimenId;}));
+ document.querySelectorAll('.pa-specimen-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){paOpenSpecimenId=d.querySelector('[data-pa-step]')?.dataset.paStep||paOpenSpecimenId;document.querySelectorAll('.pa-specimen-accordion').forEach(other=>{if(other!==d)other.open=false;});}}));
  document.querySelectorAll('[data-pa-step]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paStep;paStageCursor[b.dataset.paStep]=Number(b.dataset.stepIndex);render()});
  document.querySelectorAll('[data-pa-prev]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paPrev;paStageCursor[b.dataset.paPrev]=Math.max(0,(paStageCursor[b.dataset.paPrev]??0)-1);render()});
  document.querySelectorAll('[data-pa-next-step]').forEach(b=>b.onclick=()=>{paOpenSpecimenId=b.dataset.paNextStep;paStageCursor[b.dataset.paNextStep]=Math.min(PA_STAGES.length-1,(paStageCursor[b.dataset.paNextStep]??0)+1);render()});
