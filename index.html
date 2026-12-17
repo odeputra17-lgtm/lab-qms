@@ -1081,25 +1081,31 @@ async function performanceAnnualXlsx(){
    const style=(m[0].match(/\bs="([^"]+)"/)||[])[1];
    xml=xml.replace(m[0],`<c r="${ref}"${style?` s="${style}"`:''}><v>${Number(value.toFixed(3))}</v></c>`);
  };
+ // Template asal memakai skala 1–5. SIM-PUL memakai skala 1–4, sehingga skor tidak dikalikan dan persentase dibagi 8.
+ for(const c of col){
+   const ref=c+'61';
+   const re=new RegExp(`<c\\b(?=[^>]*\\br="${ref}")[^>]*>[\\s\\S]*?<\\/c>`);
+   const match=xml.match(re);
+   if(match) xml=xml.replace(match[0],match[0].replace(/\/10\)\*100/g,'/8)*100'));
+ }
  // Identitas; seluruh layout, merge, border, ukuran kolom, dan rumus template dipertahankan.
  cell('C6',current.name);cell('K6',current.unit||'Instalasi Laboratorium');cell('C7',current.nip);cell('K7','Januari–Desember');cell('C8',current.education||'');cell('K8',year);cell('C9',current.position||'Ahli Teknologi Laboratorium Medik (ATLM) Pelaksana');
+ cell('A61','HASIL SKOR AKHIR ((A / 8) x 100)');cell('C65','4 (81%–100%)');cell('C66','3 (61%–80%)');cell('C67','2 (41%–60%)');cell('C68','1 (21%–40%)');cell('C69','0 (0%–20%)');
  const meanScore=a=>{const v=(a||[]).filter(x=>x!==''&&x!=='NA'&&x!==null&&Number.isFinite(Number(x))).map(Number);return v.length?v.reduce((p,n)=>p+n,0)/v.length:null;};
  // Isi rincian satu per satu berdasarkan komponen dan skor yang memang sudah diisi di SIM-PUL.
  // Baris yang tidak memiliki pasangan/penilaian tetap kosong; tidak dibuatkan skor perkiraan.
- const taskRows=[13,14,15,17,18,19,20,22,23,25,26,27,28];
- const inmRows=[34,35,36,37,38,39];
+ const taskRows=[13,14,15,17,18,19,20,22,23,25];
+ const inmRows=[34,35,36,37];
  const unitRows=[48,49,50,51,52];
  const filled=(arr)=> (arr||[]).map((score,i)=>({score,index:i})).filter(x=>x.score!==''&&x.score!==null&&x.score!==undefined&&x.score!=='NA'&&Number.isFinite(Number(x.score)));
  const getCriteria=(d,key)=>Array.isArray(d.criteria?.[key])?d.criteria[key]:(Array.isArray(current.criteria?.[key])?current.criteria[key]:[]);
  const writeGroup=(d,key,rows,c)=>{
    const scores=filled(d.scores?.[key]);
    const criteria=getCriteria(d,key);
-   scores.forEach((item,pos)=>{
-     const row=rows[pos]; if(!row)return;
-     const criterion=criteria[item.index]||[];
-     const label=[criterion[0],criterion[1]].filter(Boolean).join(' — ');
-     if(label)cell('C'+row,label);
-     numericCell(c+row,Number(item.score)*1.25); // skala SIM-PUL 1–4 ke skala template 1–5
+   scores.forEach(item=>{
+     const row=rows[item.index]; if(!row)return;
+     // Skor SIM-PUL dipertahankan apa adanya pada skala 1–4; teks template tidak ditimpa.
+     numericCell(c+row,Number(item.score));
    });
    const avg=scores.length?scores.reduce((a,x)=>a+Number(x.score),0)/scores.length:null;
    return avg;
@@ -1109,9 +1115,9 @@ async function performanceAnnualXlsx(){
    const task=writeGroup(d,'tasks',taskRows,c);
    const inm=writeGroup(d,'inm',inmRows,c);
    const unit=writeGroup(d,'unit',unitRows,c);
-   if(task!==null)numericCell(c+'30',task*1.25);
+   if(task!==null)numericCell(c+'30',task);
    const quality=[inm,unit].filter(v=>v!==null);
-   if(quality.length)numericCell(c+'54',(quality.reduce((a,b)=>a+b,0)/quality.length)*1.25);
+   if(quality.length)numericCell(c+'54',quality.reduce((a,b)=>a+b,0)/quality.length);
  }
  // RTL dan pengesahan tahunan. Tiga tanda tangan dipasang sebagai gambar Excel agar ikut tercetak.
  const rtl=[current.strength?'Kekuatan: '+current.strength:'',current.improve?'Aspek yang perlu ditingkatkan: '+current.improve:'',current.plan?'Rencana tindak lanjut: '+current.plan:'',current.recheck?'Hasil evaluasi ulang: '+current.recheck:''].filter(Boolean).join('\n');
