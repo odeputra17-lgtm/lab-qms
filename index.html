@@ -600,12 +600,15 @@ function levey(){
 }
 function westgardPage(){
  let from=document.getElementById('wgFrom')?.value||'',to=document.getElementById('wgTo')?.value||'';
- let all=[...(db['qc-results']||[])].filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ let parameter=document.getElementById('wgParameter')?.value||'',level=document.getElementById('wgLevel')?.value||'';
+ let base=[...(db['qc-results']||[])].filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ let all=base.filter(r=>(!parameter||r.parameter===parameter)&&(!level||(db.controls.find(c=>c.id===r.control)?.level||'')===level));
  let subset=westgardForRows(all);
- let rows=all.map(r=>{let hit=subset.find(x=>x.r.id===r.id),rules=hit?.rules||[],reject=rules.some(x=>x!=='1_2s'),state=reject?'DITOLAK':rules.length?'PERINGATAN':'DITERIMA';let action=reject?'Tahan run, lakukan investigasi dan ulang QC setelah koreksi.':rules.length?'Evaluasi peringatan 1_2s dan tren kontrol.':'Run dapat diterima berdasarkan aturan yang dievaluasi.';return [r.date,refLabel('parameters',r.parameter),refLabel('controls',r.control),r.result,calcZ(r)?.toFixed(2)??'—',rules.join(', ')||'—',state,action]});
- return pageHead('Evaluasi Westgard','Tentukan periode evaluasi. Aturan Westgard dihitung hanya dari hasil QC yang masuk dalam periode tersebut.',btn('Refresh Westgard','refresh-qc-analysis')+btn('Tambah hasil QC','go:qc-results','primary'))+
- `<div class="panel"><div class="toolbar"><label>Periode dari <input id="wgFrom" type="date" value="${esc(from)}"></label><label>Sampai <input id="wgTo" type="date" value="${esc(to)}"></label><button class="btn primary" id="wgApply">Terapkan periode</button><button class="btn" id="wgReset">Reset</button><span class="muted">${all.length} hasil dalam periode</span></div><div class="notice"><b>Aturan yang dievaluasi:</b> 1<sub>2s</sub> (peringatan), 1<sub>3s</sub>, 2<sub>2s</sub>, R<sub>4s</sub>, 4<sub>1s</sub>, dan 10x. Riwayat di luar rentang tanggal tidak digunakan dalam evaluasi periode ini.</div></div>
- <div class="panel"><div class="panelhead"><h3>Keputusan hasil QC</h3><span class="badge ${rows.some(r=>r[6]==='DITOLAK')?'bad':'good'}">${rows.filter(r=>r[6]==='DITOLAK').length} ditolak</span></div>${tableSimple(['Tanggal','Parameter','Level kontrol','Hasil','Z-score','Aturan terdeteksi','Keputusan','Tindak lanjut'],rows)}</div>`;
+ let rows=all.map(r=>{let hit=subset.find(x=>x.r.id===r.id),rules=hit?.rules||[],reject=rules.some(x=>x!=='1_2s'),state=reject?'DITOLAK':rules.length?'PERINGATAN':'DITERIMA';let action=reject?'Tahan run, lakukan investigasi dan ulang QC setelah koreksi.':rules.length?'Evaluasi peringatan 1_2s dan tren kontrol.':'Run dapat diterima berdasarkan aturan yang dievaluasi.';return [r.date,refLabel('parameters',r.parameter),db.controls.find(c=>c.id===r.control)?.level||'—',r.result,calcZ(r)?.toFixed(2)??'—',rules.join(', ')||'—',state,action]});
+ let levels=[...new Set((db.controls||[]).map(c=>String(c.level||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ return pageHead('Evaluasi Westgard','Pilih periode, parameter, dan level bahan kontrol untuk mengevaluasi aturan Westgard.',btn('Refresh Westgard','refresh-qc-analysis')+btn('Tambah hasil QC','go:qc-results','primary'))+
+ `<div class="panel"><div class="toolbar"><label>Periode dari <input id="wgFrom" type="date" value="${esc(from)}"></label><label>Sampai <input id="wgTo" type="date" value="${esc(to)}"></label><select id="wgParameter"><option value="">Semua parameter</option>${db.parameters.map(x=>`<option value="${x.id}" ${parameter===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select id="wgLevel"><option value="">Semua level</option>${levels.map(x=>`<option value="${esc(x)}" ${level===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn primary" id="wgApply">Terapkan</button><button class="btn" id="wgReset">Reset</button><span class="muted">${all.length} hasil terpilih dari ${base.length} hasil periode</span></div><div class="notice"><b>Aturan yang dievaluasi:</b> 1<sub>2s</sub> (peringatan), 1<sub>3s</sub>, 2<sub>2s</sub>, R<sub>4s</sub>, 4<sub>1s</sub>, dan 10x. Evaluasi hanya menggunakan hasil sesuai periode, parameter, dan level yang dipilih.</div></div>
+ <div class="panel"><div class="panelhead"><h3>Keputusan hasil QC</h3><span class="badge ${rows.some(r=>r[6]==='DITOLAK')?'bad':'good'}">${rows.filter(r=>r[6]==='DITOLAK').length} ditolak</span></div>${tableSimple(['Tanggal','Parameter','Level','Hasil','Z-score','Aturan terdeteksi','Keputusan','Tindak lanjut'],rows)}</div>`;
 }
 function westgardForRows(arr){
  const out=[];
@@ -931,7 +934,7 @@ function bindQCWorkspace(){
    try{for(const r of rows){const payload=toDb('qc-results',{id:crypto.randomUUID(),date,time,instrument,parameter:r.parameter,control:r.control,result:r.result,operator,note});const {error}=await sb.from(tableMap['qc-results']).insert(payload);if(error)throw error;}await loadDb();render();alert('Seluruh hasil QC dalam kelompok dan level tersebut berhasil disimpan.');}catch(e){alert('Gagal menyimpan hasil QC: '+e.message)}
   });
  }
- if(page==='westgard'){document.getElementById('wgApply')?.addEventListener('click',()=>render());document.getElementById('wgReset')?.addEventListener('click',()=>{document.getElementById('wgFrom').value='';document.getElementById('wgTo').value='';render()});}
+ if(page==='westgard'){document.getElementById('wgApply')?.addEventListener('click',()=>render());document.getElementById('wgReset')?.addEventListener('click',()=>{document.getElementById('wgFrom').value='';document.getElementById('wgTo').value='';document.getElementById('wgParameter').value='';document.getElementById('wgLevel').value='';render()});}
 }
 
 function bindPage(){
