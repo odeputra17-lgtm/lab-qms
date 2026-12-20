@@ -42,7 +42,7 @@
 .pa-list-line{display:flex;align-items:center;gap:16px;padding-right:28px;min-height:34px}
 .pa-date-pill{background:#edf4ff;color:#245b9b;border-radius:9px;padding:7px 10px;font-weight:700;font-size:12px;white-space:nowrap}
 .pa-list-line>b{font-size:15px;color:#1e293b;flex:1}
-.pa-list-status{font-size:12px;color:#64748b;white-space:nowrap}
+.pa-list-status{font-size:12px;color:#64748b;white-space:nowrap}.pa-list-line .badge{white-space:nowrap;flex-shrink:0}
 .pa-summary-progress{margin:10px 30px 5px 0;height:6px}
 .pa-specimen-expanded{padding:20px;background:linear-gradient(180deg,#fbfdff 0%,#fff 100%)}
 .pa-detail-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
@@ -374,6 +374,36 @@ function settings(){return pageHead('Pengaturan RS','Kelola folder bukti dukung 
 const PA_STAGES=schemas['pa-process'].fields.find(f=>f[0]==='stage')[3];
 function stageMeta(rec){const raw=String(rec?.note||'');const m={};if(raw.startsWith('Kesesuaian: ')){const parts=raw.split(' | Keterangan: ');m.conformity=parts[0].replace('Kesesuaian: ','');m.note=parts[1]||'';}else{m.conformity='';m.note=raw;}return m}
 let paMonitorFrom='',paMonitorTo='',pmiPAFrom='',pmiPATo='',editingControlGroup=null,paStageCursor={},paOpenSpecimenId='';
+/* TAT Monitoring PA: Senin-Sabtu hari kerja; Minggu dan libur nasional/cuti bersama dikecualikan. */
+const PA_HOLIDAYS = new Set([
+ '2026-01-01','2026-01-16','2026-02-16','2026-02-17','2026-03-18','2026-03-19',
+ '2026-03-20','2026-03-21','2026-03-22','2026-03-23','2026-03-24','2026-04-03',
+ '2026-04-05','2026-05-01','2026-05-14','2026-05-15','2026-05-27','2026-05-28',
+ '2026-05-31','2026-06-01','2026-06-16','2026-08-17','2026-08-25','2026-12-24','2026-12-25',
+ '2027-01-01','2027-01-05','2027-02-05','2027-02-06','2027-03-08','2027-03-09',
+ '2027-03-10','2027-03-11','2027-03-12','2027-03-15','2027-03-25','2027-03-26',
+ '2027-03-28','2027-05-01','2027-05-06','2027-05-17','2027-05-18','2027-05-19',
+ '2027-05-20','2027-06-01','2027-06-06','2027-08-15','2027-08-17','2027-12-24',
+ '2027-12-25','2027-12-26'
+]);
+function paDateOnly(value){return new Date(String(value||'').slice(0,10)+'T00:00:00');}
+function paIsWorkingDay(date){
+ const d=date.getDay(),key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+ return d!==0&&!PA_HOLIDAYS.has(key);
+}
+function paTatInfo(received, completed){
+ if(!received)return {label:'Tanggal penerimaan belum tersedia',cls:'warn',elapsed:0,remaining:10};
+ const start=paDateOnly(received),todayDate=paDateOnly(today());
+ if(Number.isNaN(start.getTime()))return {label:'Tanggal penerimaan tidak valid',cls:'warn',elapsed:0,remaining:10};
+ let elapsed=0,cur=new Date(start);
+ while(cur<todayDate){cur.setDate(cur.getDate()+1);if(paIsWorkingDay(cur))elapsed++;}
+ const remaining=10-elapsed;
+ if(completed)return {label:'TAT selesai',cls:'good',elapsed,remaining};
+ if(remaining>0)return {label:`Sisa ${remaining} hari kerja`,cls:'good',elapsed,remaining};
+ if(remaining===0)return {label:'Jatuh tempo hari ini',cls:'warn',elapsed,remaining};
+ return {label:`Terlambat ${Math.abs(remaining)} hari kerja`,cls:'bad',elapsed,remaining};
+}
+
 function paProcessPage(){
  const allSpecimens=db['pa-specimens']||[];
  const specimens=allSpecimens.filter(sp=>{const d=sp.date||'';return (!paMonitorFrom||d>=paMonitorFrom)&&(!paMonitorTo||d<=paMonitorTo)});
@@ -384,11 +414,12 @@ function paProcessPage(){
   const selected=Math.max(0,Math.min(PA_STAGES.length-1,paStageCursor[sp.id]??(done?PA_STAGES.length-1:lastIdx+1)));
   const selectedStage=PA_STAGES[selected],existing=entries.find(x=>x.stage===selectedStage),meta=stageMeta(existing||{});
   const completed=entries.filter(x=>x.status==='Selesai').length,percent=Math.round(completed/PA_STAGES.length*100);
+  const tat=paTatInfo(sp.date,done);
   const detail=entries.map(e=>{let m=stageMeta(e);return `<div class="pa-history-row"><div><b>${esc(e.stage)}</b><small>${esc(e.date||'—')} ${esc(e.time||'')} · ${esc(e.staff||'—')}</small><small>${esc(m.conformity||'Belum dinilai')} ${m.note?'· '+esc(m.note):''}</small></div><div class="actions"><span class="badge ${e.status==='Selesai'?'good':e.status==='Tertunda'?'warn':'info'}">${esc(e.status||'Tercatat')}</span><button class="btn small" data-pa-stage-edit="${e.id}">Edit</button><button class="btn small danger" data-pa-stage-delete="${e.id}">Hapus</button></div></div>`}).join('');
   const stepButtons=PA_STAGES.map((st,i)=>{const rec=entries.find(x=>x.stage===st);return `<button type="button" class="pa-step ${rec?.status==='Selesai'?'done':i===selected?'current':''}" data-pa-step="${sp.id}" data-step-index="${i}" title="${esc(st)}"><span>${i+1}</span><small>${esc(st.replace(/^\d+\.\s*/,''))}</small></button>`}).join('');
-  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div><small class="muted">Klik untuk membuka monitoring spesimen</small></summary>
+  return `<details class="pa-specimen-accordion" ${paOpenSpecimenId===sp.id?'open':''}><summary class="pa-specimen-summary"><div class="pa-list-line"><span class="pa-date-pill">${esc(sp.date||'—')}</span><b>${esc(sp.reg||'Tanpa nomor registrasi')}</b><span class="pa-list-status">${done?'Selesai':`${completed}/${PA_STAGES.length} tahap selesai`}</span><span class="badge ${tat.cls}">${esc(tat.label)}</span></div><div class="pa-summary-progress"><span style="width:${percent}%"></span></div><small class="muted">Klik untuk membuka monitoring spesimen</small></summary>
    <div class="pa-specimen-expanded">
-    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
+    <div class="pa-detail-header"><div><span class="muted">DETAIL SPESIMEN</span><h3>${esc(sp.reg||'Tanpa nomor registrasi')}</h3><p>${esc(sp.type||'Jenis spesimen belum diisi')} · ${esc(sp.exam||'Pemeriksaan belum dipilih')} · ${esc(sp.origin||'Asal ruangan belum diisi')}</p><p><span class="badge ${tat.cls}">TAT: ${esc(tat.label)}</span> <span class="muted">Hari kerja berjalan: ${tat.elapsed}/10 · Target maksimal 10 hari kerja</span></p></div><div class="actions"><button class="btn small" data-action="edit:pa-specimens:${sp.id}">Edit Spesimen</button><button class="btn small danger" data-action="delete:pa-specimens:${sp.id}">Hapus</button></div></div>
     <div class="pa-stepper">${stepButtons}</div>
     <div class="pa-current-stage"><div class="pa-current-title"><div><span class="muted">TAHAP ${selected+1} DARI ${PA_STAGES.length}</span><h3>${esc(selectedStage)}</h3></div><span class="badge ${existing?.status==='Selesai'?'good':existing?'warn':'info'}">${existing?.status==='Selesai'?'Selesai':existing?.status||'Belum dicatat'}</span></div>
      <div class="formgrid">
@@ -496,10 +527,11 @@ function parameterPanel(p){const m=String(p?.method||'');return m.startsWith(PAN
 function parameterMethod(p){const m=String(p?.method||'');return m.startsWith(PANEL_PREFIX)?m.split('\n').slice(1).join('\n').replace(/^Metode:\s*/,''):m;}
 function encodeParameterMethod(panel,method){return PANEL_PREFIX+panel+'\nMetode: '+(method||'');}
 function parametersPage(){
- const groups=[...new Set((db.parameters||[]).map(parameterPanel))].filter(Boolean);
+ const activeParameters=(db.parameters||[]).filter(x=>!String(x.name||'').startsWith('[ARSIP] '));
+ const groups=[...new Set(activeParameters.map(parameterPanel))].filter(Boolean);
  return pageHead('Parameter Pemeriksaan','Kelompokkan pemeriksaan, misalnya Darah Lengkap atau Kimia Klinik. Mean dan SD tidak diisi di sini; nilai target dimasukkan saat menambahkan bahan kontrol.')+
  `<div class="panel"><h3>Tambah kelompok pemeriksaan</h3><div class="formgrid"><div class="field"><label>Nama kelompok *</label><input id="paramPanelName" placeholder="Contoh: Darah Lengkap / Kimia Klinik"></div><div class="field"><label>Alat</label><select id="paramInstrument"><option value="">Pilih alat (opsional)</option>${db.instruments.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>No.</th><th>Nama parameter *</th><th>Satuan</th><th>Metode</th><th></th></tr></thead><tbody id="paramEntryRows">${parameterEntryRow(0)}</tbody></table></div><div class="actions"><button class="btn small" id="paramAddRow">＋ Tambah parameter</button><button class="btn primary" id="paramSaveGroup">Simpan kelompok dan parameter</button></div></div>
- <div class="panel"><h3>Daftar kelompok pemeriksaan</h3>${groups.map(g=>`<details style="padding:8px 0"><summary><b>${esc(g)}</b> · ${(db.parameters||[]).filter(x=>parameterPanel(x)===g).length} parameter</summary>${tableSimple(['Parameter','Alat','Satuan','Metode','Aksi'],(db.parameters||[]).filter(x=>parameterPanel(x)===g).map(x=>[x.name,refLabel('instruments',x.instrument),x.unit,parameterMethod(x),`<div class="actions"><button class="btn small" data-param-edit="${x.id}">Edit</button><button class="btn small danger" data-action="delete:parameters:${x.id}">Hapus</button></div>`]))}</details>`).join('')||'<div class="empty">Belum ada kelompok pemeriksaan.</div>'}</div>`;
+ <div class="panel"><h3>Daftar kelompok pemeriksaan</h3>${groups.map(g=>{const rows=(db.parameters||[]).filter(x=>parameterPanel(x)===g&&!String(x.name||'').startsWith('[ARSIP] '));return `<details style="padding:8px 0"><summary><b>${esc(g)}</b> · ${rows.length} parameter</summary><div class="actions" style="margin:8px 0"><button class="btn small" data-group-edit="${esc(g)}">Edit nama kelompok</button><button class="btn small danger" data-group-delete="${esc(g)}">Hapus kelompok</button></div><div class="tablewrap"><table><thead><tr><th>Parameter</th><th>Alat</th><th>Satuan</th><th>Metode</th><th>Aksi</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(refLabel('instruments',x.instrument))}</td><td>${esc(x.unit||'')}</td><td>${esc(parameterMethod(x))}</td><td><div class="actions"><button class="btn small" data-param-edit="${esc(x.id)}">Edit</button><button class="btn small danger" data-param-delete="${esc(x.id)}">Hapus</button></div></td></tr>`).join('')}</tbody></table></div></details>`}).join('')||'<div class="empty">Belum ada kelompok pemeriksaan.</div>'}</div>`;
 }
 function parameterEntryRow(i){return `<tr><td>${i+1}</td><td><input class="param-name" placeholder="Nama parameter" style="width:100%"></td><td><input class="param-unit" placeholder="Satuan" style="width:100%"></td><td><input class="param-method" placeholder="Metode (opsional)" style="width:100%"></td><td><button class="btn small danger param-remove" type="button">Hapus</button></td></tr>`;}
 function controlsPage(){
@@ -838,7 +870,31 @@ function bindQCWorkspace(){
    if(!panel||!entries.length){alert('Isi nama kelompok dan minimal satu parameter.');return}
    try{for(const x of entries){const id=crypto.randomUUID(),payload=toDb('parameters',{id,name:x.name,instrument,unit:x.unit,method:encodeParameterMethod(panel,x.method)});const {error}=await sb.from(tableMap.parameters).insert(payload);if(error)throw error;}await loadDb();render();alert('Kelompok dan seluruh parameter berhasil disimpan.');}catch(e){alert('Gagal menyimpan parameter: '+e.message)}
   });
-  document.querySelectorAll('[data-param-edit]').forEach(b=>b.onclick=async()=>{const p=(db.parameters||[]).find(x=>x.id===b.dataset.paramEdit);if(!p)return;const name=prompt('Nama parameter:',p.name||'');if(name===null)return;if(!name.trim()){alert('Nama parameter wajib diisi.');return}const unit=prompt('Satuan:',p.unit||'');if(unit===null)return;const method=prompt('Metode:',parameterMethod(p)||'');if(method===null)return;try{const payload=toDb('parameters',{...p,name:name.trim(),unit:unit.trim(),method:encodeParameterMethod(parameterPanel(p),method.trim())});const {error}=await sb.from(tableMap.parameters).update(payload).eq('id',p.id).eq('facility_id',active);if(error)throw error;await loadDb();render();alert('Parameter berhasil diperbarui.')}catch(e){alert('Gagal mengedit parameter: '+e.message)}});
+  document.querySelectorAll('[data-group-edit]').forEach(b=>b.onclick=async()=>{const oldName=b.dataset.groupEdit;const next=prompt('Nama kelompok pemeriksaan:',oldName);if(next===null)return;const name=next.trim();if(!name){alert('Nama kelompok wajib diisi.');return}if(name===oldName)return;const items=(db.parameters||[]).filter(x=>parameterPanel(x)===oldName&&!String(x.name||'').startsWith('[ARSIP] '));try{for(const p of items){const payload=toDb('parameters',{...p,method:encodeParameterMethod(name,parameterMethod(p))});const {error}=await sb.from(tableMap.parameters).update(payload).eq('id',p.id).eq('facility_id',active);if(error)throw error;}await loadDb();render();alert('Nama kelompok berhasil diperbarui.')}catch(e){alert('Gagal mengubah nama kelompok: '+e.message)}});
+  document.querySelectorAll('[data-param-delete]').forEach(b=>b.onclick=()=>removeRecord('parameters',b.dataset.paramDelete));
+  document.querySelectorAll('[data-group-delete]').forEach(b=>b.onclick=async()=>{
+   const group=b.dataset.groupDelete;
+   const items=(db.parameters||[]).filter(x=>parameterPanel(x)===group&&!String(x.name||'').startsWith('[ARSIP] '));
+   if(!items.length)return;
+   const used=items.filter(p=>(db.controls||[]).some(x=>x.parameter===p.id)||(db['qc-results']||[]).some(x=>x.parameter===p.id));
+   const msg=used.length
+    ?`Kelompok "${group}" berisi ${items.length} parameter; ${used.length} sudah dipakai bahan kontrol/riwayat QC. Parameter yang sudah dipakai akan DIARSIPKAN agar riwayat tetap utuh, sedangkan yang belum dipakai akan dihapus. Lanjutkan?`
+    :`Hapus kelompok "${group}" beserta ${items.length} parameternya?`;
+   if(!confirm(msg))return;
+   b.disabled=true;
+   try{
+    for(const p of items){
+     if(used.some(x=>x.id===p.id)){
+      const payload=toDb('parameters',{...p,name:'[ARSIP] '+p.name});
+      const {error}=await sb.from(tableMap.parameters).update(payload).eq('id',p.id).eq('facility_id',active);if(error)throw error;
+     }else{
+      const {error}=await sb.from(tableMap.parameters).delete().eq('id',p.id).eq('facility_id',active);if(error)throw error;
+     }
+    }
+    await loadDb();render();alert(used.length?`Kelompok dihapus dari daftar aktif. ${used.length} parameter diarsipkan untuk menjaga riwayat QC.`:'Kelompok dan seluruh parameternya berhasil dihapus.');
+   }catch(e){alert('Gagal menghapus kelompok: '+e.message);b.disabled=false;}
+  });
+  document.querySelectorAll('[data-param-edit]').forEach(b=>b.onclick=async()=>{const p=(db.parameters||[]).find(x=>x.id===b.dataset.paramEdit);if(!p)return;const name=prompt('Nama parameter:',p.name||'');if(name===null)return;if(!name.trim()){alert('Nama parameter wajib diisi.');return}const unit=prompt('Satuan:',p.unit||'');if(unit===null)return;const method=prompt('Metode:',parameterMethod(p)||'');if(method===null)return;const currentInstrument=refLabel('instruments',p.instrument);const instrumentName=prompt('Nama alat (kosongkan jika tidak dipilih):',currentInstrument==='—'?'':currentInstrument);if(instrumentName===null)return;const instrument=(db.instruments||[]).find(x=>String(x.name||'').toLowerCase()===instrumentName.trim().toLowerCase());if(instrumentName.trim()&&!instrument){alert('Nama alat tidak ditemukan di Master Alat. Tambahkan alat terlebih dahulu atau kosongkan pilihan.');return}try{const payload=toDb('parameters',{...p,name:name.trim(),unit:unit.trim(),instrument:instrument?.id||null,method:encodeParameterMethod(parameterPanel(p),method.trim())});const {error}=await sb.from(tableMap.parameters).update(payload).eq('id',p.id).eq('facility_id',active);if(error)throw error;await loadDb();render();alert('Parameter berhasil diperbarui.')}catch(e){alert('Gagal mengedit parameter: '+e.message)}});
  }
  if(page==='controls'){
   const resetControlEditor=()=>{editingControlGroup=null;document.getElementById('ctrlFormTitle').textContent='Tambah bahan kontrol';document.getElementById('ctrlSaveAll').textContent='Simpan semua level dan parameter';document.getElementById('ctrlCancelEdit').style.display='none';['ctrlName','ctrlManufacturer','ctrlLot','ctrlExpiry','ctrlPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});document.getElementById('ctrlLevelEditor').innerHTML='Pilih kelompok pemeriksaan untuk menampilkan semua parameter dan kolom target Level 1, 2, dan 3.';};
